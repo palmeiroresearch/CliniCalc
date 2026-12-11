@@ -3,7 +3,7 @@
 // Funcionalidad Offline Completa
 // ============================================
 
-const CACHE_NAME = 'clinicalc-v2.0.2';
+const CACHE_NAME = 'clinicalc-v2.0.3';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
@@ -20,6 +20,7 @@ const ASSETS_TO_CACHE = [
     './js/app.js',
     './js/forms.js',
     './js/forms2.js',
+    './js/glasgow.js',
     './js/ivcalc/drugs-vasoactive.js',
     './js/ivcalc/drug-index.js',
     './js/antibioticos/antibiotics-data.js',
@@ -42,8 +43,7 @@ const ASSETS_TO_CACHE = [
     './js/laboratorio/lab-data-inmunologia.js',
     './js/laboratorio/lab-data-nefro-orina.js',
     './js/laboratorio/lab-index.js',
-    './js/laboratorio/lab-calculator.js',
-    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'
+    './js/laboratorio/lab-calculator.js'
 ];
 
 // === INSTALACIÓN === //
@@ -92,6 +92,7 @@ self.addEventListener('install', (event) => {
             })
             .catch((error) => {
                 console.error('[SW] Error al cachear:', error);
+                throw error;
             })
     );
 });

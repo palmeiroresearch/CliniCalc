@@ -14,59 +14,93 @@ const ANTIBIOTIC_DATA_TROPICAL = [
   icon: '🦟',
   subtypes: [
     {
-      id: 'malaria-falciparum-no-complicada',
-      name: 'P. falciparum No Complicada — Zona con Resistencia a Cloroquina',
-      context: 'Fiebre + escalofríos + sudoración cada 48h + posible ictericia. Gota gruesa + extensión sangre obligatorias. La mayoría de P. falciparum importado es resistente a cloroquina.',
+      id: "malaria-falciparum-no-complicada",
+      name: "P. falciparum No Complicada — Zona con Resistencia a Cloroquina",
+      context: "Fiebre + escalofríos + sudoración cada 48h + posible ictericia. Gota gruesa + extensión sangre obligatorias. La mayoría de P. falciparum importado es resistente a cloroquina.",
       treatment: {
         firstLine: [
-          { drug: 'Artemether-Lumefantrina (Coartem®)', dose: '4 comp c/12h × 3 días (>35 kg)', route: 'VO con comida o leche grasa', duration: '3 días (6 dosis)', note: 'Primera línea WHO para P. falciparum no complicado. Tomar con comida para maximizar la absorción de lumefantrina.' },
-          { drug: 'Atovaquona-Proguanil (Malarone®)', dose: '4 comp/día', route: 'VO con comida', duration: '3 días', note: 'Alternativa equivalente. Muy bien tolerada. Útil en viajeros porque también sirve de profilaxis.' }
+          {
+            drug: "Arteméter/lumefantrina 20/120 mg por comprimido",
+            dose: "4 comprimidos por dosis: a las 0 y 8 h el día 1, luego dos dosis al día los días 2 y 3",
+            route: "VO con alimentos",
+            duration: "3 días, 6 dosis",
+            note: "Pauta inicial CDC para adultos de ≥35 kg con malaria no complicada. Usa dosificación por peso si pesa menos."
+          },
+          {
+            drug: "Atovacuona/proguanil 250/100 mg por comprimido",
+            dose: "4 comprimidos una vez al día",
+            route: "VO con alimentos",
+            duration: "3 días",
+            note: "Alternativa para adultos >40 kg, según contraindicaciones y exposición previa."
+          }
         ],
-        secondLine: [
-          { drug: 'Dihidroartemisinina-Piperaquina (DHA-PQP)', dose: '3-4 comp/día según peso', route: 'VO', duration: '3 días', note: 'Si no disponibles las anteriores. Disponible en algunos países europeos.' }
-        ],
-        allergyAlternatives: [
-          { drug: 'Quinina + Doxiciclina', allergyTo: 'Artemisininas / atovaquona', dose: 'Quinina 542 mg c/8h VO × 7d + Doxiciclina 100 mg c/12h × 7d', route: 'VO', duration: '7 días', note: 'Menos cómodo pero eficaz. Quinina causa cinconismo (tinnitus, cefalea, náuseas).' }
-        ],
-        notes: 'Control de gota gruesa a las 24-48h para confirmar aclaramiento parasitario. Hospitalizar siempre que sea posible para las primeras 24h (riesgo de progresión a grave). P. falciparum puede deteriorarse rápidamente — vigilancia estrecha.',
-        source: 'WHO Guidelines Malaria 2023 · CDC · Sanford Guide 2024'
+        secondLine: [],
+        allergyAlternatives: [],
+        notes: "Confirma especie y parasitemia y descarta criterios de gravedad. Ajusta a lugar de adquisición y protocolo. La pauta de 3 días para malaria no complicada difiere del esquema oral de continuación tras artesunato IV en la guía CDC de agosto de 2026.",
+        source: "CDC · Malaria Treatment Tables, agosto de 2026 · OMS malaria 2026"
       }
     },
     {
-      id: 'malaria-grave',
-      name: 'Malaria Grave / Complicada (P. falciparum)',
-      context: 'Criterios de gravedad: alteración de consciencia, convulsiones, anemia grave (Hb<7), IRA, hipoglucemia, shock, hemorragia, parasitemia >5%. UCI obligatoria.',
+      id: "malaria-grave",
+      name: "Malaria Grave / Complicada (P. falciparum)",
+      context: "Emergencia hospitalaria ante sospecha de malaria con disfunción orgánica u otros criterios de gravedad. CDC incluye parasitemia ≥5%.",
       treatment: {
         firstLine: [
-          { drug: 'Artesunato IV', dose: '2.4 mg/kg IV en t=0, t=12h, t=24h → luego cada 24h', route: 'IV (infusión lenta 3-4 min)', duration: 'Hasta tolerar VO → completar con artemether-lumefantrina VO × 3d', note: 'PRIMERA LÍNEA ABSOLUTA en malaria grave. Superior a quinina IV (AQUAMAT, SEAQUAMAT trials). Solicitar con urgencia a farmacia hospitalaria / centros de referencia.' }
+          {
+            drug: "Artesunato",
+            dose: "2,4 mg/kg a las 0, 12 y 24 h; luego cada 24 h si parasitemia >1% o si no tolera VO",
+            route: "IV",
+            duration: "Hasta poder completar un esquema oral; CDC limita a 7 días IV totales",
+            note: "Pauta CDC. Revalora clínica y parasitemia al menos 4 horas tras la tercera dosis. Para niños de bajo peso verifica el protocolo aplicable: las pautas internacionales difieren."
+          }
         ],
         secondLine: [
-          { drug: 'Quinina IV + Doxiciclina', dose: 'Quinina 20 mg/kg en 4h (carga) → 10 mg/kg c/8h infusión lenta (4h) + Doxiciclina 100 mg c/12h IV', route: 'IV', duration: '7 días total (quinina 7d)', note: 'Si artesunato no disponible. Monitorizar QTc (quinina alarga QT). Hipoglucemia frecuente con quinina — glucosa horaria.' }
+          {
+            drug: "Arteméter/lumefantrina 20/120 mg por comprimido · continuación tras artesunato por P. falciparum",
+            dose: "4 comprimidos por dosis en adultos ≥35 kg: primera y segunda separadas por 8 h; después cada 12 h hasta 10 dosis",
+            route: "VO con alimentos",
+            duration: "5 días, 10 dosis",
+            note: "Pauta CDC vigente desde agosto de 2026 para continuación tras artesunato IV. Inicia un curso oral completo con el protocolo local."
+          }
         ],
-        allergyAlternatives: [
-          { drug: 'Artemetér IM', allergyTo: 'Artesunato IV no disponible', dose: '3.2 mg/kg IM (carga) → 1.6 mg/kg/d IM', route: 'IM', duration: 'Hasta tolerar VO → artemether-lumefantrina VO', note: 'Inferior al artesunato IV pero mejor que la quinina en estudios pediátricos.' }
-        ],
-        notes: 'MALARIA CEREBRAL: protección vía aérea si GCS <10. NO corticoides (aumentan mortalidad). Exsanguinotransfusión si parasitemia >10-15% + grave. Hipoglucemia frecuente — dextrosa IV continua. Hemofiltración si IRA. Transfusión si Hb <7.',
-        source: 'WHO Guidelines Malaria 2023 · CDC · Sanford Guide 2024'
+        allergyAlternatives: [],
+        notes: "No se recomienda exanguinotransfusión según CDC. Controla la parasitemia y la glucemia, da soporte según disfunción orgánica y vigila semanalmente hemólisis tardía durante 4 semanas desde el inicio del artesunato.",
+        source: "CDC · Treatment of Severe Malaria, esquema actualizado en agosto de 2026"
       }
     },
     {
-      id: 'malaria-vivax-ovale',
-      name: 'P. vivax / P. ovale (con Hipnozoítos Hepáticos)',
-      context: 'Fiebre terciaria benigna. Requiere tratamiento radical para eliminar hipnozoítos hepáticos y prevenir recaídas (hasta 3-5 años post-infección).',
+      id: "malaria-vivax-ovale",
+      name: "P. vivax / P. ovale (con Hipnozoítos Hepáticos)",
+      context: "Trata la infección sanguínea y evalúa por separado la prevención de recaídas. El tratamiento agudo depende de la sensibilidad esperada a cloroquina.",
       treatment: {
         firstLine: [
-          { drug: 'Cloroquina + Primaquina', dose: 'Cloroquina: 600 mg → 300 mg en 6h → 300 mg/día × 2d. Primaquina: 15-30 mg/día × 14d', route: 'VO', duration: 'Cloroquina 3d + Primaquina 14d', note: '⚠️ DESCARTAR DÉFICIT DE G6PD antes de primaquina (hemólisis grave). Primaquina CONTRAINDICADA en embarazo (usar solo cloroquina y derivar para primaquina posparto).' }
+          {
+            drug: "Cloroquina · infección sensible",
+            dose: "600 mg base al inicio; 300 mg base a las 6, 24 y 48 h",
+            route: "VO",
+            duration: "4 dosis",
+            note: "Dosis expresadas como base. No extrapolar a zonas con resistencia."
+          },
+          {
+            drug: "Primaquina · prevención de recaídas",
+            dose: "30 mg base cada 24 h en adultos; ajustar el total según peso y protocolo",
+            route: "VO",
+            duration: "14 días como pauta habitual",
+            note: "Obtener G6PD cuantitativa antes de usar. Contraindicada en embarazo. Individualizar en lactancia y déficit de G6PD."
+          }
         ],
         secondLine: [
-          { drug: 'Artemether-Lumefantrina + Primaquina', dose: 'ArtemLumef pauta estándar × 3d + Primaquina 15-30 mg/d × 14d', route: 'VO', duration: '3d + 14d', note: 'Si cloroquina no disponible o sospecha de resistencia (P. vivax resistente a cloroquina en Papua Nueva Guinea y algunas zonas de América del Sur).' },
-          { drug: 'Tafenoquina (Krintafel®)', dose: '300 mg dosis única', route: 'VO el día 1-3 del tratamiento esquizonticida', duration: 'Dosis única', note: 'Nueva alternativa para la cura radical — mayor adherencia. Solo si G6PD normal.' }
+          {
+            drug: "Arteméter/lumefantrina 20/120 mg por comprimido",
+            dose: "4 comprimidos por dosis: a las 0 y 8 h el día 1, luego dos dosis al día los días 2 y 3",
+            route: "VO con alimentos",
+            duration: "3 días, 6 dosis",
+            note: "Opción de tratamiento sanguíneo en malaria adquirida en áreas resistentes a cloroquina. La prevención de recaídas se planifica por separado."
+          }
         ],
-        allergyAlternatives: [
-          { drug: 'Solo esquizonticida (cloroquina/artemisina) sin cura radical', allergyTo: 'Déficit G6PD (no dar primaquina)', dose: 'Cloroquina pauta estándar', route: 'VO', duration: '3 días', note: 'Sin primaquina, el paciente PUEDE RECAER. Explicar y seguimiento estrecho.' }
-        ],
-        notes: 'Resistencia a cloroquina en P. vivax emergente en algunas zonas (Oceanía, Sudamérica). Primaquina en embarazo está contraindicada — tratar solo con cloroquina y reservar la cura radical para posparto.',
-        source: 'WHO Guidelines Malaria 2023 · CDC · Sanford Guide 2024'
+        allergyAlternatives: [],
+        notes: "La cura radical requiere confirmar actividad de G6PD con prueba cuantitativa. Escoge régimen y momento según especie, embarazo, lactancia, peso y guía local.",
+        source: "CDC · Malaria Treatment Tables, agosto de 2026 · OMS malaria 2026"
       }
     }
   ]
@@ -80,41 +114,89 @@ const ANTIBIOTIC_DATA_TROPICAL = [
   icon: '🐀',
   subtypes: [
     {
-      id: 'leptospirosis-leve',
-      name: 'Leve (Fase Leptospirémica, <7 días)',
-      context: 'Fiebre brusca + mialgias (gemelos) + cefalea intensa + conjuntivitis. Exposición a agua dulce/animales. La mayoría se autolimita pero el tratamiento acorta la duración.',
+      id: "leptospirosis-leve",
+      name: "Leve (Fase Leptospirémica, <7 días)",
+      context: "Fiebre brusca + mialgias (gemelos) + cefalea intensa + conjuntivitis. Exposición a agua dulce/animales. La mayoría se autolimita pero el tratamiento acorta la duración.",
       treatment: {
         firstLine: [
-          { drug: 'Doxiciclina', dose: '100 mg c/12h', route: 'VO', duration: '7 días', note: 'Primera línea en formas ambulatorias leves. También sirve como profilaxis post-exposición (200 mg semana única).' },
-          { drug: 'Amoxicilina', dose: '500 mg c/8h', route: 'VO', duration: '7 días', note: 'Alternativa si contraindicación a doxiciclina (embarazo, niños). Similar eficacia en formas leves.' }
+          {
+            drug: "Doxiciclina",
+            dose: "100 mg c/12h",
+            route: "VO",
+            duration: "7 días",
+            note: "Primera línea en formas ambulatorias leves. También sirve como profilaxis post-exposición (200 mg semana única)."
+          },
+          {
+            drug: "Amoxicilina",
+            dose: "500 mg cada 6 h",
+            route: "VO",
+            duration: "7 días",
+            note: "Alternativa si contraindicación a doxiciclina (embarazo, niños). Similar eficacia en formas leves."
+          }
         ],
         secondLine: [
-          { drug: 'Azitromicina', dose: '500 mg/día', route: 'VO', duration: '5-7 días', note: 'Si intolerancia a doxiciclina y amoxicilina. Menor evidencia.' }
+          {
+            drug: "Azitromicina",
+            dose: "500 mg/día",
+            route: "VO",
+            duration: "5-7 días",
+            note: "Si intolerancia a doxiciclina y amoxicilina. Menor evidencia."
+          }
         ],
         allergyAlternatives: [
-          { drug: 'Ampicilina', allergyTo: 'Doxiciclina (embarazo)', dose: '500-750 mg c/6h', route: 'VO', duration: '7 días' }
+          {
+            drug: "Ampicilina",
+            allergyTo: "Doxiciclina (embarazo)",
+            dose: "500-750 mg c/6h",
+            route: "VO",
+            duration: "7 días"
+          }
         ],
-        notes: 'Profilaxis post-exposición: doxiciclina 200 mg VO dosis única (tras exposición a inundaciones o contacto de riesgo). Diagnóstico: serología MAT (>1:800) o PCR en sangre (primeros 7 días) o orina.',
-        source: 'WHO · IDSA · Sanford Guide 2024'
+        notes: "Con sospecha clínica alta, trata sin esperar confirmación y elige pruebas según el tiempo de enfermedad. CDC no establece profilaxis antimicrobiana estándar tras exposición asintomática; la decisión se individualiza.",
+        source: "CDC · Clinical Overview of Leptospirosis, junio de 2026"
       }
     },
     {
-      id: 'leptospirosis-grave',
-      name: 'Grave — Enfermedad de Weil (Ictericia + IRA + Hemorragia)',
-      context: 'Ictericia hemorrágica + IRA (nefritis tubulointersticial) + trombocitopenia + hemorragias + uveítis tardía. Mortalidad 5-40%. UCI obligatoria.',
+      id: "leptospirosis-grave",
+      name: "Grave — Enfermedad de Weil (Ictericia + IRA + Hemorragia)",
+      context: "Ictericia hemorrágica + IRA (nefritis tubulointersticial) + trombocitopenia + hemorragias + uveítis tardía. Mortalidad 5-40%. UCI obligatoria.",
       treatment: {
         firstLine: [
-          { drug: 'Penicilina G', dose: '1.5 MU c/6h', route: 'IV', duration: '7 días', note: 'Estándar clásico en la enfermedad de Weil. Iniciar sin esperar confirmación si sospecha clínica alta.' },
-          { drug: 'Ceftriaxona', dose: '1g/día', route: 'IV', duration: '7 días', note: 'No inferior a penicilina. Cómodo en monodosis diaria. Primera elección si penicilina no disponible.' }
+          {
+            drug: "Penicilina G",
+            dose: "1.5 MU c/6h",
+            route: "IV",
+            duration: "7 días",
+            note: "Estándar clásico en la enfermedad de Weil. Iniciar sin esperar confirmación si sospecha clínica alta."
+          },
+          {
+            drug: "Ceftriaxona",
+            dose: "1g/día",
+            route: "IV",
+            duration: "7 días",
+            note: "No inferior a penicilina. Cómodo en monodosis diaria. Primera elección si penicilina no disponible."
+          }
         ],
         secondLine: [
-          { drug: 'Ampicilina', dose: '1g c/6h', route: 'IV', duration: '7 días', note: 'Alternativa a penicilina G si no disponible.' }
+          {
+            drug: "Ampicilina",
+            dose: "1g c/6h",
+            route: "IV",
+            duration: "7 días",
+            note: "Alternativa a penicilina G si no disponible."
+          }
         ],
         allergyAlternatives: [
-          { drug: 'Doxiciclina IV', allergyTo: 'β-lactámicos', dose: '100 mg c/12h', route: 'IV', duration: '7 días' }
+          {
+            drug: "Doxiciclina IV",
+            allergyTo: "β-lactámicos",
+            dose: "100 mg c/12h",
+            route: "IV",
+            duration: "7 días"
+          }
         ],
-        notes: 'Hemodiálisis si IRA grave. Plaquetas si <20.000 o hemorragia activa. La uveítis puede aparecer semanas después de la curación — seguimiento oftalmológico. Declaración obligatoria. Desinfección de equipos y ropas.',
-        source: 'WHO · IDSA · Sanford Guide 2024'
+        notes: "Inicia tratamiento ante sospecha alta y proporciona soporte según la disfunción orgánica. Confirma con pruebas apropiadas al momento clínico.",
+        source: "CDC · Clinical Overview of Leptospirosis, junio de 2026"
       }
     }
   ]
@@ -128,41 +210,89 @@ const ANTIBIOTIC_DATA_TROPICAL = [
   icon: '🦟',
   subtypes: [
     {
-      id: 'lyme-estadio-i',
-      name: 'Estadio I — Eritema Migratorio Localizado',
-      context: 'Macular eritematosa expansiva (≥5 cm) con aclaramiento central ("ojo de buey") en el lugar de la picadura, días-semanas después. Puede acompañarse de síntomas flu-like. Diagnóstico CLÍNICO — serología puede ser negativa.',
+      id: "lyme-estadio-i",
+      name: "Estadio I — Eritema Migratorio Localizado",
+      context: "Macular eritematosa expansiva (≥5 cm) con aclaramiento central (\"ojo de buey\") en el lugar de la picadura, días-semanas después. Puede acompañarse de síntomas flu-like. Diagnóstico CLÍNICO — serología puede ser negativa.",
       treatment: {
         firstLine: [
-          { drug: 'Doxiciclina', dose: '100 mg c/12h', route: 'VO', duration: '10-21 días', note: 'Primera elección. También activa frente a Anaplasma (coinfección frecuente con la garrapata Ixodes).' },
-          { drug: 'Amoxicilina', dose: '500 mg c/8h', route: 'VO', duration: '14-21 días', note: 'Alternativa preferida en embarazadas y niños <8 años.' }
+          {
+            drug: "Doxiciclina",
+            dose: "100 mg c/12h",
+            route: "VO",
+            duration: "10 días",
+            note: "Primera elección. También activa frente a Anaplasma (coinfección frecuente con la garrapata Ixodes)."
+          },
+          {
+            drug: "Amoxicilina",
+            dose: "500 mg c/8h",
+            route: "VO",
+            duration: "14 días",
+            note: "Alternativa preferida en embarazadas y niños <8 años."
+          }
         ],
         secondLine: [
-          { drug: 'Cefuroxima axetilo', dose: '500 mg c/12h', route: 'VO', duration: '14-21 días', note: 'Alternativa si contraindicación a doxiciclina y amoxicilina.' }
+          {
+            drug: "Cefuroxima axetilo",
+            dose: "500 mg c/12h",
+            route: "VO",
+            duration: "14 días",
+            note: "Alternativa si contraindicación a doxiciclina y amoxicilina."
+          }
         ],
         allergyAlternatives: [
-          { drug: 'Azitromicina', allergyTo: 'β-lactámicos + doxiciclina', dose: '500 mg/día', route: 'VO', duration: '5-7 días', note: 'Inferior en eficacia — mayor tasa de recurrencia. Solo si no hay otra alternativa.' }
+          {
+            drug: "Azitromicina",
+            allergyTo: "β-lactámicos + doxiciclina",
+            dose: "500 mg/día",
+            route: "VO",
+            duration: "5-7 días",
+            note: "Inferior en eficacia — mayor tasa de recurrencia. Solo si no hay otra alternativa."
+          }
         ],
-        notes: 'Profilaxis post-picadura (garrapata ≥36h enganchada en zona endémica): doxiciclina 200 mg dosis única VO ≤72h post-retirada. El tratamiento del eritema migratorio previene las manifestaciones tardías (artritis, carditis, neurológicas).',
-        source: 'IDSA 2006 (actualizado) · ESCMID 2019 · Sanford Guide 2024'
+        notes: "Profilaxis post-picadura (garrapata ≥36h enganchada en zona endémica): doxiciclina 200 mg dosis única VO ≤72h post-retirada. El tratamiento del eritema migratorio previene las manifestaciones tardías (artritis, carditis, neurológicas).",
+        source: "AAN/ACR/IDSA Lyme 2020, recomendaciones VI–VII · CDC eritema migratorio"
       }
     },
     {
-      id: 'lyme-estadio-ii-iii',
-      name: 'Estadio II-III — Diseminado (Neuroborreliosis, Artritis, Carditis)',
-      context: 'Semanas-meses post-picadura. Neuroborreliosis: meningitis linfocítica, parálisis facial, radiculopatía. Artritis: monoartritis rodilla migratoria. Carditis: bloqueo AV (a veces completo). Serología ELISA + confirmación Western Blot.',
+      id: "lyme-estadio-ii-iii",
+      name: "Diseminada · pauta según manifestación",
+      context: "Semanas-meses post-picadura. Neuroborreliosis: meningitis linfocítica, parálisis facial, radiculopatía. Artritis: monoartritis rodilla migratoria. Carditis: bloqueo AV (a veces completo). Serología ELISA + confirmación Western Blot.",
       treatment: {
         firstLine: [
-          { drug: 'Ceftriaxona', dose: '2g/día', route: 'IV', duration: '14-28 días', note: 'Para neuroborreliosis (meningitis, encefalitis, mielitis), carditis con BAV grado II-III, o artritis refractaria al tratamiento oral.' },
-          { drug: 'Doxiciclina', dose: '100 mg c/12h', route: 'VO', duration: '28 días', note: 'Artritis de Lyme sin afectación neurológica grave o carditis leve (BAV 1er grado). Tan eficaz como IV en artritis.' }
+          {
+            drug: "Doxiciclina · meningitis, radiculoneuritis o neuropatía craneal sin afectación parenquimatosa",
+            dose: "100 mg cada 12 h",
+            route: "VO",
+            duration: "14–21 días",
+            note: "La vía oral o IV se elige según manifestación, tolerancia y gravedad. Afectación parenquimatosa del SNC requiere vía IV."
+          },
+          {
+            drug: "Ceftriaxona · neuroborreliosis con indicación IV o carditis grave",
+            dose: "2 g cada 24 h",
+            route: "IV",
+            duration: "14–21 días",
+            note: "En carditis grave, hospitalizar y valorar cambio a VO tras mejoría."
+          },
+          {
+            drug: "Doxiciclina · artritis de Lyme inicial",
+            dose: "100 mg cada 12 h",
+            route: "VO",
+            duration: "28 días",
+            note: "El esquema de artritis no se aplica a carditis."
+          }
         ],
         secondLine: [
-          { drug: 'Penicilina G', dose: '18-24 MU/d infusión continua o c/4h', route: 'IV', duration: '14-28 días', note: 'Alternativa a ceftriaxona en neuroborreliosis.' }
+          {
+            drug: "Amoxicilina · artritis de Lyme inicial",
+            dose: "500 mg cada 8 h",
+            route: "VO",
+            duration: "28 días",
+            note: "Alternativa oral."
+          }
         ],
-        allergyAlternatives: [
-          { drug: 'Doxiciclina IV', allergyTo: 'β-lactámicos (neuroborreliosis grave)', dose: '100 mg c/12h', route: 'IV', duration: '14-28 días', note: 'Buena penetración en LCR. Alternativa válida.' }
-        ],
-        notes: 'BAV por carditis de Lyme: marcapasos temporal si BAV III grado → puede revertir con el antibiótico (no implantar definitivo sin esperar). Síndrome post-Lyme: síntomas persistentes tras tratamiento correcto — NO relacioado con infección activa y NO se beneficia de antibióticos prolongados. Neuroborreliosis: LCR con linfocitosis + proteínas elevadas + anticuerpos específicos.',
-        source: 'IDSA 2006 (actualizado) · ESCMID 2019 · Sanford Guide 2024'
+        allergyAlternatives: [],
+        notes: "Separa artritis, carditis y afectación neurológica al elegir vía y duración. Valora ECG, ingreso y monitorización si hay carditis grave. Los síntomas inespecíficos persistentes sin evidencia de reinfección o fracaso no justifican antibióticos prolongados.",
+        source: "AAN/ACR/IDSA Lyme 2020, secciones neurológica, carditis y artritis · CDC"
       }
     }
   ]
@@ -176,39 +306,76 @@ const ANTIBIOTIC_DATA_TROPICAL = [
   icon: '🦟',
   subtypes: [
     {
-      id: 'rickettsiosis-fiebre-manchada',
-      name: 'Fiebre Manchada (R. rickettsii / R. conorii)',
-      context: 'Tríada: fiebre + exantema maculopapular (incluyendo palmas y plantas) + antecedente de picadura de garrapata. Eschar negra en punto de inoculación (R. conorii). Trombocitopenia + hiponatremia. INICIAR ANTIBIÓTICO SIN ESPERAR CONFIRMACIÓN.',
+      id: "rickettsiosis-fiebre-manchada",
+      name: "Fiebre Manchada (R. rickettsii / R. conorii)",
+      context: "Tríada: fiebre + exantema maculopapular (incluyendo palmas y plantas) + antecedente de picadura de garrapata. Eschar negra en punto de inoculación (R. conorii). Trombocitopenia + hiponatremia. INICIAR ANTIBIÓTICO SIN ESPERAR CONFIRMACIÓN.",
       treatment: {
         firstLine: [
-          { drug: 'Doxiciclina', dose: '100 mg c/12h', route: 'VO/IV', duration: '5-7 días o hasta 48h afebril (mínimo 5-7 días)', note: '⚠️ PRIMERA LÍNEA ÚNICA — ES UNA EMERGENCIA. No esperar confirmación serológica. El retraso >5 días del diagnóstico multiplica la mortalidad por 3.' }
+          {
+            drug: "Doxiciclina",
+            dose: "100 mg c/12h",
+            route: "VO/IV",
+            duration: "Mínimo 5–7 días y hasta al menos 3 días sin fiebre con mejoría clínica",
+            note: "⚠️ PRIMERA LÍNEA ÚNICA — ES UNA EMERGENCIA. No esperar confirmación serológica. El retraso >5 días del diagnóstico multiplica la mortalidad por 3."
+          }
         ],
         secondLine: [
-          { drug: 'Cloranfenicol', dose: '500 mg c/6h', route: 'IV/VO', duration: '7 días', note: 'SOLO en embarazadas o niños muy pequeños si doxiciclina contraindicada. La AAP también avala doxiciclina en niños dada la gravedad potencial de la fiebre manchada.' }
+          {
+            drug: "Cloranfenicol",
+            dose: "500 mg c/6h",
+            route: "IV/VO",
+            duration: "7 días",
+            note: "SOLO en embarazadas o niños muy pequeños si doxiciclina contraindicada. La AAP también avala doxiciclina en niños dada la gravedad potencial de la fiebre manchada."
+          }
         ],
         allergyAlternatives: [
-          { drug: 'Doxiciclina (usar de todas formas)', allergyTo: 'Otras alternativas son inferiores', dose: '100 mg c/12h IV', route: 'IV', duration: '7 días', note: 'La doxiciclina es el único tratamiento fiable — incluso en niños el riesgo de la enfermedad supera el riesgo de tinción dental.' }
+          {
+            drug: "Doxiciclina (usar de todas formas)",
+            allergyTo: "Otras alternativas son inferiores",
+            dose: "100 mg c/12h IV",
+            route: "IV",
+            duration: "7 días",
+            note: "La doxiciclina es el único tratamiento fiable — incluso en niños el riesgo de la enfermedad supera el riesgo de tinción dental."
+          }
         ],
-        notes: 'RMSF (R. rickettsii) sin tratar: mortalidad 20-25%. Con doxiciclina precoz: <5%. La serología (IFA) es negativa en la primera semana — NO esperar. Trombopenia severa + fracaso multiorgánico = UCI. Las petequias en palmas/plantas son diagnósticas.',
-        source: 'CDC · IDSA · AAP · Sanford Guide 2024'
+        notes: "Inicia doxiciclina ante sospecha sin esperar serología. La ausencia de exantema o una serología inicial negativa no descartan el diagnóstico. Valora gravedad y soporte.",
+        source: "CDC · Clinical Care of Rocky Mountain Spotted Fever"
       }
     },
     {
-      id: 'rickettsiosis-tifus',
-      name: 'Fiebre Tifus (R. typhi — Tifus Murino)',
-      context: 'Exposición a pulgas de ratas. Fiebre + cefalea + exantema maculopapular central (no siempre petequial). Más leve que fiebre manchada. Distribución global (zonas tropicales y portuarias).',
+      id: "rickettsiosis-tifus",
+      name: "Fiebre Tifus (R. typhi — Tifus Murino)",
+      context: "Exposición a pulgas de ratas. Fiebre + cefalea + exantema maculopapular central (no siempre petequial). Más leve que fiebre manchada. Distribución global (zonas tropicales y portuarias).",
       treatment: {
         firstLine: [
-          { drug: 'Doxiciclina', dose: '100 mg c/12h', route: 'VO', duration: '7 días o 48h afebril', note: 'Mismo tratamiento que otras rickettsiosis. Respuesta rápida en 24-48h.' }
+          {
+            drug: "Doxiciclina",
+            dose: "100 mg c/12h",
+            route: "VO",
+            duration: "Habitualmente 7–10 días; mantener al menos 3 días tras ceder la fiebre y hasta mejoría",
+            note: "Mismo tratamiento que otras rickettsiosis. Respuesta rápida en 24-48h."
+          }
         ],
         secondLine: [
-          { drug: 'Azitromicina', dose: '500 mg/día', route: 'VO', duration: '5-7 días', note: 'Alternativa en embarazo o pediatría. Buena eficacia demostrada en tifus murino.' }
+          {
+            drug: "Azitromicina",
+            dose: "500 mg/día",
+            route: "VO",
+            duration: "5-7 días",
+            note: "Alternativa en embarazo o pediatría. Buena eficacia demostrada en tifus murino."
+          }
         ],
         allergyAlternatives: [
-          { drug: 'Cloranfenicol', allergyTo: 'Doxiciclina + azitromicina', dose: '500 mg c/6h', route: 'VO/IV', duration: '7 días' }
+          {
+            drug: "Cloranfenicol",
+            allergyTo: "Doxiciclina + azitromicina",
+            dose: "500 mg c/6h",
+            route: "VO/IV",
+            duration: "7 días"
+          }
         ],
-        notes: 'Anaplasma phagocytophilum (anaplasmosis) y Ehrlichia (ehrlichiosis) responden igualmente a doxiciclina — mismo tratamiento. Rickettsia africae (África subsahariana), R. akari (ricketsialpox): también doxiciclina. Diagnóstico: PCR en sangre (primeros 7d) o serología IFA (convalecencia).',
-        source: 'CDC · IDSA · Sanford Guide 2024'
+        notes: "La duración depende del síndrome. No extrapoles esta pauta de tifus a anaplasmosis o a otras coinfecciones sin revisar su indicación específica.",
+        source: "CDC Yellow Book 2026 · Rickettsial Diseases; CDC Clinical Overview of Flea-borne Typhus"
       }
     }
   ]
@@ -222,40 +389,68 @@ const ANTIBIOTIC_DATA_TROPICAL = [
   icon: '🐄',
   subtypes: [
     {
-      id: 'brucelosis-no-complicada',
-      name: 'No Complicada (Sin Focalización Orgánica)',
-      context: 'Fiebre ondulante + sudoración nocturna + mialgias + hepatoesplenomegalia. Exposición a animales/productos lácteos no pasteurizados. Hemocultivos positivos (gold standard). Diagnóstico también por serología (Rosa de Bengala + SAT).',
+      id: "brucelosis-no-complicada",
+      name: "No Complicada (Sin Focalización Orgánica)",
+      context: "Fiebre ondulante + sudoración nocturna + mialgias + hepatoesplenomegalia. Exposición a animales/productos lácteos no pasteurizados. Hemocultivos positivos (gold standard). Diagnóstico también por serología (Rosa de Bengala + SAT).",
       treatment: {
         firstLine: [
-          { drug: 'Doxiciclina + Rifampicina', dose: 'Doxiciclina 100 mg c/12h + Rifampicina 600-900 mg/día', route: 'VO', duration: '6 semanas', note: 'Pauta más cómoda (toda VO). Tasa de recaída ligeramente mayor que con gentamicina.' },
-          { drug: 'Doxiciclina + Gentamicina', dose: 'Doxiciclina 100 mg c/12h VO + Gentamicina 5 mg/kg/día IM × 7-10 días', route: 'VO + IM/IV', duration: 'Doxiciclina 6 semanas + Gentamicina 7-10 días', note: 'Superior en tasa de curación. Preferible en formas moderadas-graves.' }
+          {
+            drug: "Doxiciclina + Rifampicina",
+            dose: "Doxiciclina 100 mg c/12h + Rifampicina 600-900 mg/día",
+            route: "VO",
+            duration: "6 semanas",
+            note: "Combinación para especies sensibles en adultos no gestantes. B. abortus RB51 es resistente a rifampicina y requiere otro esquema."
+          },
+          {
+            drug: "Doxiciclina + Gentamicina",
+            dose: "Doxiciclina 100 mg c/12h VO + Gentamicina 5 mg/kg/día IM × 7-10 días",
+            route: "VO + IM/IV",
+            duration: "Doxiciclina 6 semanas + Gentamicina 7-10 días",
+            note: "Superior en tasa de curación. Preferible en formas moderadas-graves."
+          }
         ],
         secondLine: [
-          { drug: 'TMP/SMX + Rifampicina', dose: 'TMP/SMX 1DS c/12h + Rifampicina 600 mg/día', route: 'VO', duration: '6 semanas', note: 'Alternativa si contraindicación a doxiciclina (niños <8a, embarazo 2º-3er trim).' }
+          {
+            drug: "TMP/SMX + Rifampicina",
+            dose: "TMP/SMX 1DS c/12h + Rifampicina 600 mg/día",
+            route: "VO",
+            duration: "6 semanas",
+            note: "Alternativa si contraindicación a doxiciclina (niños <8a, embarazo 2º-3er trim)."
+          }
         ],
         allergyAlternatives: [
-          { drug: 'Ciprofloxacino + Rifampicina', allergyTo: 'Doxiciclina + TMP/SMX', dose: 'Cipro 500 mg c/12h + Rifampicina 600 mg/día VO', route: 'VO', duration: '6 semanas', note: 'Mayor tasa de recaída. Solo si no hay otra alternativa.' }
+          {
+            drug: "Ciprofloxacino + Rifampicina",
+            allergyTo: "Doxiciclina + TMP/SMX",
+            dose: "Cipro 500 mg c/12h + Rifampicina 600 mg/día VO",
+            route: "VO",
+            duration: "6 semanas",
+            note: "Mayor tasa de recaída. Solo si no hay otra alternativa."
+          }
         ],
-        notes: 'La monoterapia tiene alta tasa de recaída — SIEMPRE terapia combinada. La rifampicina induce metabolismo de otros fármacos (interacciones con anticonceptivos, warfarina, TAR). Control serológico al mes, 3 y 6 meses. Brucelosis laboral (veterinarios): misma pauta + notificación ocupacional.',
-        source: 'IDSA · WHO · ESCMID · Sanford Guide 2024'
+        notes: "Obtén evaluación microbiológica y avisa al laboratorio. Individualiza en embarazo, niñez o focos complicados. Revisa interacciones de rifampicina.",
+        source: "CDC · Clinical Overview of Brucellosis · Guía de referencia clínica"
       }
     },
     {
-      id: 'brucelosis-complicada',
-      name: 'Complicada (Espondilodiscitis, Endocarditis, Neurobrucelosis)',
-      context: 'Espondilodiscitis (30% brucelosis focal): lumbalgia + fiebre + RMN con destrucción discal L4-L5. Endocarditis (<2%): alta mortalidad sin cirugía. Neurobrucelosis: meningitis/encefalitis.',
+      id: "brucelosis-complicada",
+      name: "Complicada (Espondilodiscitis, Endocarditis, Neurobrucelosis)",
+      context: "Espondilodiscitis (30% brucelosis focal): lumbalgia + fiebre + RMN con destrucción discal L4-L5. Endocarditis (<2%): alta mortalidad sin cirugía. Neurobrucelosis: meningitis/encefalitis.",
       treatment: {
         firstLine: [
-          { drug: 'Doxiciclina + Rifampicina + Cotrimoxazol', dose: 'Doxy 100mg c/12h + Rifamp 600-900mg/d + TMP/SMX 1DS c/12h', route: 'VO', duration: '3-6 meses (espondilodiscitis) · 6-18 meses (endocarditis)', note: 'Triple terapia para formas graves con focalización. Endocarditis: añadir cirugía casi siempre.' }
+          {
+            drug: "Doxiciclina + cotrimoxazol + rifampicina",
+            dose: "Doxiciclina 100 mg cada 12 h + cotrimoxazol 960 mg cada 12 h + rifampicina 300–600 mg cada 24 h",
+            route: "VO",
+            duration: "Al menos 3–6 meses, individualizar",
+            note: "Pauta propuesta por ESC para endocarditis. Confirmar especie, susceptibilidad, interacciones y necesidad de cirugía."
+          }
         ],
-        secondLine: [
-          { drug: 'Doxiciclina + Gentamicina + Rifampicina', dose: 'Doxy 100mg c/12h + Genta 5mg/kg/d × 14-21d + Rifamp 600mg/d', route: 'VO + IV', duration: '3-6 meses (espondilodiscitis)', note: 'Añadir gentamicina el primer mes en espondilodiscitis grave o endocarditis.' }
-        ],
-        allergyAlternatives: [
-          { drug: 'Ciprofloxacino + Rifampicina + TMP/SMX', allergyTo: 'Doxiciclina', dose: 'Cipro 500mg c/12h + Rifamp 600mg/d + TMP/SMX 1DS c/12h', route: 'VO', duration: '3-6 meses' }
-        ],
-        notes: 'Endocarditis brucélica: cirugía (sustitución valvular) en la mayoría por fallo de esterilización con antibióticos solos. Duración: hasta serología negativa + VSG normalizada. Neurobrucelosis: penetración intratecal de doxiciclina + TMP/SMX + rifampicina. RMN columna para evaluar respuesta en espondilodiscitis.',
-        source: 'IDSA · WHO · ESCMID · Sanford Guide 2024'
+        secondLine: [],
+        allergyAlternatives: [],
+        notes: "Endocarditis, neurobrucelosis y enfermedad osteoarticular requieren pautas diferenciadas. No extrapolar la pauta cardíaca a todos los focos. Coordina manejo especializado.",
+        source: "ESC 2023 · Endocarditis, tabla 11 · CDC brucelosis",
+        firstLineTitle: "Pauta dirigida para endocarditis por Brucella"
       }
     }
   ]
@@ -269,40 +464,50 @@ const ANTIBIOTIC_DATA_TROPICAL = [
   icon: '🐑',
   subtypes: [
     {
-      id: 'fiebre-q-aguda',
-      name: 'Aguda (Hepatitis / Neumonía Atípica)',
-      context: 'Exposición a ganado (parto ovino/caprino), productos animales, parturientas. Fiebre + cefalea intensa + hepatitis (transaminasas) o neumonía atípica. La mayoría autolimitada — tratar para acortar duración.',
+      id: "fiebre-q-aguda",
+      name: "Aguda (Hepatitis / Neumonía Atípica)",
+      context: "Exposición a ganado (parto ovino/caprino), productos animales, parturientas. Fiebre + cefalea intensa + hepatitis (transaminasas) o neumonía atípica. La mayoría autolimitada — tratar para acortar duración.",
       treatment: {
         firstLine: [
-          { drug: 'Doxiciclina', dose: '100 mg c/12h', route: 'VO', duration: '14-21 días', note: 'Primera línea. Iniciar ante sospecha clínica — serología puede tardar semanas en positivizarse.' }
+          {
+            drug: "Doxiciclina",
+            dose: "100 mg cada 12 h",
+            route: "VO",
+            duration: "14 días",
+            note: "Adultos no gestantes. Iniciar ante sospecha clínica apropiada."
+          },
+          {
+            drug: "Trimetoprim/sulfametoxazol · embarazo",
+            dose: "160/800 mg cada 12 h",
+            route: "VO",
+            duration: "Según evaluación obstétrica; pauta CDC no más allá de 32 semanas de gestación",
+            note: "Manejo conjunto y seguimiento por riesgo obstétrico."
+          }
         ],
-        secondLine: [
-          { drug: 'Fluoroquinolona (Ciprofloxacino o Levofloxacino)', dose: 'Cipro 500 mg c/12h o Levo 500 mg/día', route: 'VO', duration: '14-21 días', note: 'Alternativa si contraindicación a doxiciclina.' },
-          { drug: 'Cotrimoxazol', dose: '1DS (160/800mg) c/12h', route: 'VO', duration: '14-21 días', note: 'Opción en embarazo (evitar doxiciclina en 2º-3er trimestre). Riesgo ictericia neonatal en 3er trim.' }
-        ],
-        allergyAlternatives: [
-          { drug: 'Cloroquina (fiebre Q con hepatitis granulomatosa)', allergyTo: 'Doxiciclina (control serológico previo)', dose: '200 mg c/8h', route: 'VO', duration: '12 meses', note: 'La cloroquina alcaliniza los fagolisosomas donde vive C. burnetii — potencia la doxiciclina en formas crónicas.' }
-        ],
-        notes: 'Cribado serológico a los 3 y 6 meses post-fiebre Q aguda (IgG fase I) para detectar progresión a crónica. Pacientes de riesgo para forma crónica: valvulopatía, aneurisma aórtico, inmunosupr., embarazo — seguimiento serológico obligatorio × 2 años.',
-        source: 'ECMM/ESCMID 2017 · IDSA · Sanford Guide 2024'
+        secondLine: [],
+        allergyAlternatives: [],
+        notes: "Evalúa factores de riesgo de infección persistente, como valvulopatía, prótesis vascular o embarazo, y programa seguimiento clínico y serológico según protocolo.",
+        source: "CDC · Clinical Guidance for Q Fever"
       }
     },
     {
-      id: 'fiebre-q-cronica',
-      name: 'Crónica (Endocarditis / Infección Vascular)',
-      context: 'IgG fase I ≥1:800 (>12 meses) ± endocarditis o infección vascular. Endocarditis en valvulopatía previa (hasta 65%). Alta mortalidad sin tratamiento. Puede presentarse años después de la infección aguda.',
+      id: "fiebre-q-cronica",
+      name: "Crónica (Endocarditis / Infección Vascular)",
+      context: "IgG fase I ≥1:800 (>12 meses) ± endocarditis o infección vascular. Endocarditis en valvulopatía previa (hasta 65%). Alta mortalidad sin tratamiento. Puede presentarse años después de la infección aguda.",
       treatment: {
         firstLine: [
-          { drug: 'Doxiciclina + Hidroxicloroquina', dose: 'Doxiciclina 100 mg c/12h + Hidroxicloroquina 200 mg c/8h (ajustar por niveles)', route: 'VO', duration: '≥18 meses (endocarditis) · ≥12 meses (otras formas crónicas)', note: 'La hidroxicloroquina alcaliniza el fagolisosoma y potencia la bactericidia de la doxiciclina. Monitorizar niveles de hidroxicloroquina y oftalmología (retinopía). Serología de control c/3 meses.' }
+          {
+            drug: "Doxiciclina + Hidroxicloroquina",
+            dose: "Doxiciclina 100 mg c/12h + Hidroxicloroquina 200 mg c/8h (ajustar por niveles)",
+            route: "VO",
+            duration: "Al menos 18 meses en endocarditis o infección vascular; individualizar por foco y respuesta",
+            note: "La hidroxicloroquina alcaliniza el fagolisosoma y potencia la bactericidia de la doxiciclina. Monitorizar niveles de hidroxicloroquina y oftalmología (retinopía). Serología de control c/3 meses."
+          }
         ],
-        secondLine: [
-          { drug: 'Doxiciclina + Fluoroquinolona', dose: 'Doxiciclina 100 mg c/12h + Ciprofloxacino 500 mg c/12h o Ofloxacino 200 mg c/8h', route: 'VO', duration: '≥18 meses', note: 'Si intolerancia a cloroquinas. Inferior en eficacia bactericida.' }
-        ],
-        allergyAlternatives: [
-          { drug: 'Fluoroquinolona + Rifampicina', allergyTo: 'Doxiciclina + hidroxicloroquina', dose: 'Cipro 500mg c/12h + Rifamp 300mg c/12h', route: 'VO', duration: '≥18 meses' }
-        ],
-        notes: 'Criterio de curación: IgG fase I <1:200 en 2 determinaciones consecutivas separadas 6 meses. Cirugía si endocarditis + IC o vegetaciones grandes. Embarazada con fiebre Q crónica: TMP/SMX 1DS/d durante todo el embarazo. Duración hasta años en algunos casos — individualizar.',
-        source: 'ECMM/ESCMID 2017 · IDSA · Sanford Guide 2024'
+        secondLine: [],
+        allergyAlternatives: [],
+        notes: "Confirma el foco persistente con infectología. Revisa interacciones y toxicidad ocular y guía duración por respuesta clínica y serológica. Embarazo con infección persistente requiere manejo especializado.",
+        source: "CDC · Clinical Guidance for Q Fever · ESC 2023, endocarditis"
       }
     }
   ]
@@ -316,38 +521,58 @@ const ANTIBIOTIC_DATA_TROPICAL = [
   icon: '🐕',
   subtypes: [
     {
-      id: 'rabia-pep-no-vacunado',
-      name: 'PEP en No Vacunado Previamente',
-      context: 'Exposición de categoría II-III (OMS): mordedura con penetración, arañazo con sangrado, contacto mucosas/herida abierta con saliva de animal sospechoso. Mortalidad 100% una vez establecidos los síntomas — la PEP debe iniciarse en horas.',
+      id: "rabia-pep-no-vacunado",
+      name: "PEP en No Vacunado Previamente",
+      context: "Exposición de riesgo en persona sin vacunación previa completa. Evalúa el tipo de exposición con salud pública.",
       treatment: {
         firstLine: [
-          { drug: 'Lavado inmediato de la herida', dose: 'Agua y jabón abundante ≥15 minutos + antiséptico (yodo povidona o alcohol 70%)', route: 'Tópico', duration: 'Inmediato (PASO 1 — reduce el virus)', note: '⚠️ EL LAVADO INMEDIATO ES EL PRIMER TRATAMIENTO — reduce la carga viral hasta 100 veces. No suturar la herida inicialmente si es posible.' },
-          { drug: 'Inmunoglobulina Antirrábica Humana (IGAH) + Vacuna Antirrábica', dose: 'IGAH: 20 UI/kg (máximo) infiltrada en y alrededor de la herida; resto IM en sitio distante a la vacuna. Vacuna: 1 dosis IM en deltoides días 0, 3, 7, 14 (esquema 4 dosis)', route: 'IM + local', duration: 'Esquema días 0-3-7-14', note: 'IGAH y vacuna deben administrarse en la misma visita (día 0) en sitios anatómicos distintos. Si la IGAH no está disponible el día 0, se puede administrar hasta 7 días después del inicio de la vacunación.' }
+          {
+            drug: "Lavado inmediato de la herida",
+            dose: "Lavado abundante con agua y jabón",
+            route: "Tópica",
+            duration: "Inmediato",
+            note: "Puede añadirse povidona yodada si está disponible."
+          },
+          {
+            drug: "Inmunoglobulina humana antirrábica + vacuna IM · pauta CDC",
+            dose: "Inmunoglobulina 20 UI/kg, infiltrando en y alrededor de la herida lo que sea posible; el remanente IM lejos de la vacuna. Vacuna 1 mL por dosis los días 0, 3, 7 y 14",
+            route: "Local e IM, en sitios separados",
+            duration: "Desde el día 0",
+            note: "No usar glúteo para la vacuna. Si la inmunoglobulina se omitió el día 0, puede administrarse hasta el día 7 de la vacunación."
+          }
         ],
         secondLine: [
-          { drug: 'Inmunoglobulina Antirrábica de origen equino', dose: '40 UI/kg (purificada) o 80 UI/kg (sin purificar) — previa prueba de hipersensibilidad', route: 'Local + IM', duration: 'Dosis única', note: 'Si no hay IGAH humana disponible. Requiere test de sensibilidad previo.' }
+          {
+            drug: "Vacuna IM si hay inmunocompromiso · pauta CDC",
+            dose: "1 mL por dosis los días 0, 3, 7, 14 y 28, con inmunoglobulina inicial si procede",
+            route: "IM",
+            duration: "5 dosis",
+            note: "Verificar respuesta serológica tras completar el esquema con salud pública."
+          }
         ],
-        allergyAlternatives: [
-          { drug: 'Protocolo reducido (3 dosis) en inmunocompetentes', allergyTo: 'Múltiples dosis no toleradas', dose: 'Vacuna días 0, 3, 7 (OMS actualización 2018)', route: 'IM', duration: '3 dosis', note: 'WHO 2018 actualiza a 3 dosis en inmunocompetentes. Requiere IGAH el día 0. Consultar protocolo local.' }
-        ],
-        notes: '🔴 URGENCIA MÉDICA. No hay tratamiento eficaz una vez aparecen síntomas (encefalitis rábica = mortal). La vacuna antirrábica NO está contraindicada en embarazo. Evaluar siempre el animal: si es posible observar al perro/gato ×10 días (si sano al día 10 = no infectado). Murciélagos, zorros, mapaches = alto riesgo aunque no haya mordedura visible.',
-        source: 'WHO 2018 PEP · CDC · ACIP · Sanford Guide 2024'
+        allergyAlternatives: [],
+        notes: "La pauta mostrada es la IM de CDC. La evaluación y el esquema aplicable dependen del protocolo nacional. Embarazo no contraindica la profilaxis.",
+        source: "CDC · Rabies Post-exposure Prophylaxis Guidance, esquema ACIP"
       }
     },
     {
-      id: 'rabia-pep-vacunado',
-      name: 'PEP en Vacunado Previamente (Booster)',
-      context: 'Vacunación previa completa (pre-exposición o PEP completa anterior). Serie de vacunación incompleta NO se considera "vacunado" — tratar como no vacunado.',
+      id: "rabia-pep-vacunado",
+      name: "PEP en Vacunado Previamente (Booster)",
+      context: "Vacunación previa completa (pre-exposición o PEP completa anterior). Serie de vacunación incompleta NO se considera \"vacunado\" — tratar como no vacunado.",
       treatment: {
         firstLine: [
-          { drug: 'Lavado de herida + Vacuna Antirrábica (2 dosis)', dose: 'Vacuna 1 dosis IM deltoides días 0 y 3 únicamente', route: 'IM', duration: '2 dosis (días 0 y 3)', note: 'NO necesita IGAH. La memoria inmunológica genera respuesta anamnésica rápida.' }
+          {
+            drug: "Lavado de herida + vacuna IM",
+            dose: "1 mL de vacuna cada uno de los días 0 y 3",
+            route: "IM",
+            duration: "2 dosis",
+            note: "Esquema CDC para vacunación previa válida. No añadir inmunoglobulina en esta pauta."
+          }
         ],
         secondLine: [],
-        allergyAlternatives: [
-          { drug: 'Vacuna intradérmica (0.1 ml)', allergyTo: 'Vía IM (alternativa en recursos limitados)', dose: '0.1 ml ID días 0 y 3', route: 'ID', duration: '2 dosis', note: 'Solo si el personal está entrenado en técnica intradérmica. Misma eficacia.' }
-        ],
-        notes: 'Lavado de la herida igualmente obligatorio. Si hay dudas sobre la completitud de la vacunación previa → tratar como no vacunado. Profilaxis pre-exposición (viajeros a zonas endémicas): 3 dosis IM días 0, 7, 21-28; revacunación en 1-3 años según nivel de riesgo.',
-        source: 'WHO 2018 · CDC · ACIP · Sanford Guide 2024'
+        allergyAlternatives: [],
+        notes: "Ante dudas sobre inmunización previa o ante inmunocompromiso, confirma el esquema con salud pública.",
+        source: "CDC · Rabies Post-exposure Prophylaxis Guidance, esquema ACIP"
       }
     }
   ]
@@ -361,40 +586,81 @@ const ANTIBIOTIC_DATA_TROPICAL = [
   icon: '💉',
   subtypes: [
     {
-      id: 'tetanos-profilaxis',
-      name: 'Profilaxis Post-Herida',
-      context: 'Heridas sucias (tierra, heces, saliva), puntiformes profundas, con tejido desvitalizado, quemaduras. Evaluar estado vacunal del paciente.',
+      id: "tetanos-profilaxis",
+      name: "Profilaxis Post-Herida",
+      context: "Heridas sucias (tierra, heces, saliva), puntiformes profundas, con tejido desvitalizado, quemaduras. Evaluar estado vacunal del paciente.",
       treatment: {
         firstLine: [
-          { drug: 'Toxoide Tetánico (Td/Tdap) — paciente correctamente vacunado (última dosis <5 años)', dose: 'NADA necesario si última dosis <5 años y herida limpia. Toxoide 1 dosis si última dosis >5 años y herida sucia', route: 'IM deltoides', duration: 'Dosis única si necesaria', note: 'Si vacunación completa (<10 años): solo toxoide. Si <5 años: nada para herida limpia.' },
-          { drug: 'Toxoide Tetánico + Inmunoglobulina Antitetánica Humana (IGAT) — No vacunado / vacunación incompleta / desconocida + herida sucia', dose: 'Td/Tdap 1 dosis IM + IGAT 250 UI IM en sitio contralateral (500 UI si herida muy contaminada o >24h de evolución)', route: 'IM (sitios separados)', duration: 'Dosis única + iniciar serie si no completada', note: 'Iniciar/completar serie de vacunación completa (0, 1-2 meses, 6-12 meses). Considerar Tdap (con tosferina) en adultos nunca vacunados.' }
+          {
+            drug: "Td o Tdap según historial",
+            dose: "1 dosis de refuerzo si corresponde",
+            route: "IM",
+            duration: "Dosis única o completar serie",
+            note: "Con serie primaria completa: refuerzo si han pasado ≥10 años en herida limpia y menor, o ≥5 años en herida sucia o mayor. Con serie desconocida o incompleta, iniciar o completar ante cualquier herida."
+          },
+          {
+            drug: "Inmunoglobulina antitetánica humana",
+            dose: "250 UI una vez",
+            route: "IM",
+            duration: "Dosis única",
+            note: "Si herida sucia o mayor y serie desconocida o incompleta, VIH o inmunodeficiencia grave. No indicada en herida limpia y menor."
+          }
         ],
         secondLine: [],
-        allergyAlternatives: [
-          { drug: 'Inmunoglobulina Antitetánica de origen equino', allergyTo: 'IGAT humana no disponible', dose: '1500-3000 UI IM + dosis de prueba previa', route: 'IM', duration: 'Dosis única', note: 'Prueba de sensibilidad obligatoria. Riesgo de reacción anafiláctica.' }
-        ],
-        notes: 'Limpiar y desbridar la herida siempre. La profilaxis del tétanos depende del estado vacunal y el tipo de herida. Las heridas de guerra, mordeduras y lesiones por aplastamiento tienen máximo riesgo.',
-        source: 'ACIP 2021 · CDC · Sanford Guide 2024 · CAV-AEP'
+        allergyAlternatives: [],
+        notes: "Limpia la herida y retira tejido desvitalizado. Los antibióticos no se indican para prevenir el tétanos tras una herida.",
+        source: "CDC · Clinical Guidance for Wound Management to Prevent Tetanus"
       }
     },
     {
-      id: 'tetanos-establecido',
-      name: 'Tétanos Establecido — Tratamiento',
-      context: 'Trismo + opistótonos + espasmos musculares dolorosos generalizados desencadenados por estímulos. Disfunción autonómica (HTA/hipotensión, taquicardia/bradicardia). Urgencia de UCI.',
+      id: "tetanos-establecido",
+      name: "Tétanos Establecido — Tratamiento",
+      context: "Trismo + opistótonos + espasmos musculares dolorosos generalizados desencadenados por estímulos. Disfunción autonómica (HTA/hipotensión, taquicardia/bradicardia). Urgencia de UCI.",
       treatment: {
         firstLine: [
-          { drug: 'Inmunoglobulina Antitetánica Humana (IGAT)', dose: '500-3000 UI IM (infiltrar parte alrededor de la herida)', route: 'IM', duration: 'Dosis única URGENTE (neutraliza la toxina circulante — no la unida al SNC)', note: 'Primera prioridad — antes de manipular la herida para evitar liberar más toxina.' },
-          { drug: 'Metronidazol', dose: '500 mg c/8h', route: 'IV', duration: '10-14 días', note: 'Antibiótico de elección para eliminar C. tetani de la herida. Superior a penicilina (la penicilina antagoniza el GABA igual que la toxina tetánica).' },
-          { drug: 'Desbridamiento de la herida', dose: 'Bajo sedación', route: 'Quirúrgico', duration: 'Única vez', note: 'Elimina el foco de producción de toxina. Retardar hasta que la IGAT haya neutralizado la toxina libre.' }
+          {
+            drug: "Inmunoglobulina Antitetánica Humana (IGAT)",
+            dose: "500 UI una vez",
+            route: "IM",
+            duration: "Dosis única URGENTE (neutraliza la toxina circulante — no la unida al SNC)",
+            note: "Neutraliza toxina no unida. La eficacia de infiltrar parte alrededor de la herida es incierta."
+          },
+          {
+            drug: "Metronidazol",
+            dose: "500 mg c/8h",
+            route: "IV",
+            duration: "10-14 días",
+            note: "Componente antimicrobiano. Ajustar según protocolo y evaluación especializada."
+          },
+          {
+            drug: "Desbridamiento de la herida",
+            dose: "Bajo sedación",
+            route: "Quirúrgico",
+            duration: "Única vez",
+            note: "Limpiar y retirar tejido desvitalizado y cuerpos extraños según evaluación quirúrgica."
+          }
         ],
         secondLine: [
-          { drug: 'Diacepam (control de espasmos)', dose: '10-30 mg/hr IV infusión continua; titulado', route: 'IV', duration: 'Hasta control de espasmos', note: 'BZD de primera elección para espasmos musculares. Dosis muy altas pueden ser necesarias. Baclofen intratecal en casos refractarios.' }
+          {
+            drug: "Diacepam (control de espasmos)",
+            dose: "10-30 mg/hr IV infusión continua; titulado",
+            route: "IV",
+            duration: "Hasta control de espasmos",
+            note: "BZD de primera elección para espasmos musculares. Dosis muy altas pueden ser necesarias. Baclofen intratecal en casos refractarios."
+          }
         ],
         allergyAlternatives: [
-          { drug: 'Penicilina G (si no hay metronidazol)', allergyTo: 'Metronidazol no disponible', dose: '2-4 MU c/4-6h IV', route: 'IV', duration: '10-14 días', note: 'Inferior al metronidazol teóricamente pero clínicamente aceptable si es la única opción.' }
+          {
+            drug: "Penicilina G (si no hay metronidazol)",
+            allergyTo: "Metronidazol no disponible",
+            dose: "2-4 MU c/4-6h IV",
+            route: "IV",
+            duration: "10-14 días",
+            note: "Inferior al metronidazol teóricamente pero clínicamente aceptable si es la única opción."
+          }
         ],
-        notes: 'UCI SIEMPRE. Vía aérea: intubación electiva precoz antes de que los espasmos la comprometan. Magnesio IV (control autonómico). Labetalol si HTA. Nutrición parenteral (disfagia). Vacunación completa ANTES del alta (la enfermedad NO genera inmunidad duradera).',
-        source: 'WHO · CDC · SEUP · Sanford Guide 2024'
+        notes: "Urgencia hospitalaria. Monitoriza la vía aérea y la disfunción autonómica. El tétanos no confiere inmunidad, por lo que se necesita iniciar o completar vacunación una vez estable.",
+        source: "CDC · Clinical Care of Tetanus (inmunoglobulina y medidas generales) · Pauta antimicrobiana de referencia institucional"
       }
     }
   ]
@@ -408,41 +674,75 @@ const ANTIBIOTIC_DATA_TROPICAL = [
   icon: '⚠️',
   subtypes: [
     {
-      id: 'anthrax-cutaneo',
-      name: 'Cutáneo (Pústula Maligna)',
-      context: 'Forma más frecuente y menos grave. Pápula → vesícula → escara negra indolora + edema gelatinoso extenso. Contacto con animales infectados o cuero. Sin tratamiento puede diseminarse.',
+      id: "anthrax-cutaneo",
+      name: "Cutáneo (Pústula Maligna)",
+      context: "Forma más frecuente y menos grave. Pápula → vesícula → escara negra indolora + edema gelatinoso extenso. Contacto con animales infectados o cuero. Sin tratamiento puede diseminarse.",
       treatment: {
         firstLine: [
-          { drug: 'Ciprofloxacino', dose: '500 mg c/12h', route: 'VO', duration: '7-10 días (natural) · 60 días si exposición por bioterrorismo', note: 'Si bioterrorismo confirmado: 60 días (esporas pueden germinar semanas). En adquisición natural: 7-10 días suficientes.' },
-          { drug: 'Doxiciclina', dose: '100 mg c/12h', route: 'VO', duration: '7-10 días (natural) · 60 días (bioterrorismo)', note: 'Igual de eficaz. Alternativa si intolerancia a fluoroquinolonas.' }
+          {
+            drug: "Ciprofloxacino",
+            dose: "500 mg c/12h",
+            route: "VO",
+            duration: "7–10 días en forma cutánea no complicada, según contexto y guía de salud pública",
+            note: "Si bioterrorismo confirmado: 60 días (esporas pueden germinar semanas). En adquisición natural: 7-10 días suficientes."
+          },
+          {
+            drug: "Doxiciclina",
+            dose: "200 mg como primera dosis; luego 100 mg cada 12 h",
+            route: "VO",
+            duration: "7–10 días en forma cutánea no complicada, según contexto y guía de salud pública",
+            note: "Igual de eficaz. Alternativa si intolerancia a fluoroquinolonas."
+          }
         ],
         secondLine: [
-          { drug: 'Amoxicilina', dose: '500 mg c/8h', route: 'VO', duration: '60 días (si cepa sensible documentada)', note: 'Solo si cepa confirmada sensible a penicilinas (algunas cepas de bioterrorismo son resistentes). No usar empíricamente en bioterrorismo.' }
+          {
+            drug: "Amoxicilina",
+            dose: "500 mg c/8h",
+            route: "VO",
+            duration: "60 días (si cepa sensible documentada)",
+            note: "Solo si cepa confirmada sensible a penicilinas (algunas cepas de bioterrorismo son resistentes). No usar empíricamente en bioterrorismo."
+          }
         ],
         allergyAlternatives: [
-          { drug: 'Clindamicina', allergyTo: 'Fluoroquinolonas + doxiciclina', dose: '300 mg c/8h', route: 'VO', duration: '60 días', note: 'Además inhibe la producción de toxinas — añadir siempre en formas graves (sistémico o inhalado).' }
+          {
+            drug: "Clindamicina",
+            allergyTo: "Fluoroquinolonas + doxiciclina",
+            dose: "300 mg c/8h",
+            route: "VO",
+            duration: "60 días",
+            note: "Además inhibe la producción de toxinas — añadir siempre en formas graves (sistémico o inhalado)."
+          }
         ],
-        notes: 'La escara cutánea no debe desbridarse (disemina el proceso). Anticoagulación si edema masivo compresivo. Notificación URGENTE a salud pública si sospecha de bioterrorismo.',
-        source: 'CDC · IDSA · Sanford Guide 2024'
+        notes: "Si hay signos sistémicos o sospecha de meningitis, usa la vía clínica de enfermedad sistémica y consulta urgentemente a especialistas y salud pública.",
+        source: "CDC 2023 · Guidelines for the Prevention and Treatment of Anthrax, tabla 7"
       }
     },
     {
-      id: 'anthrax-inhalado',
-      name: 'Inhalado / Sistémico (Bioterrorismo — Alta Mortalidad)',
-      context: 'Inhalación de esporas. Fase prodrómica flu-like → mediastinitis hemorrágica + sepsis. Radiografía: ensanchamiento mediastínico. Mortalidad >80% si no se trata precozmente. EMERGENCIA DE SALUD PÚBLICA.',
+      id: "anthrax-inhalado",
+      name: "Inhalado / Sistémico (Bioterrorismo — Alta Mortalidad)",
+      context: "Inhalación de esporas. Fase prodrómica flu-like → mediastinitis hemorrágica + sepsis. Radiografía: ensanchamiento mediastínico. Mortalidad >80% si no se trata precozmente. EMERGENCIA DE SALUD PÚBLICA.",
       treatment: {
         firstLine: [
-          { drug: 'Ciprofloxacino + Clindamicina + Raxibacumab o Obiltoxaximab', dose: 'Cipro 400 mg c/8-12h IV + Clindamicina 900 mg c/8h IV + Anticuerpo antitoxina (si disponible)', route: 'IV', duration: '60 días (completar VO cuando mejore)', note: 'Terapia combinada obligatoria. La clindamicina y la linezolid inhiben la síntesis proteica de la toxina además del efecto bactericida. Anticuerpos monoclonales antitoxina si disponibles.' },
-          { drug: 'Ciprofloxacino + Clindamicina (sin anticuerpo)', dose: 'Cipro 400 mg c/8h IV + Clindamicina 900 mg c/8h IV', route: 'IV', duration: '60 días', note: 'Alternativa si anticuerpos no disponibles. Añadir un tercer agente activo si posible (meropenem, linezolid).' }
+          {
+            drug: "Ciprofloxacino + meropenem + minociclina · ejemplo en adultos no gestantes",
+            dose: "Ciprofloxacino 400 mg cada 8 h + meropenem 2 g cada 8 h + minociclina 200 mg de carga y luego 100 mg cada 12 h",
+            route: "IV",
+            duration: "Habitualmente al menos 2 semanas, según evolución y valoración especializada",
+            note: "Ejemplo de pauta CDC sistémica. Evalúa afectación meníngea y ajusta según función renal, susceptibilidad y población."
+          }
         ],
         secondLine: [
-          { drug: 'Doxiciclina + Clindamicina + Meropenem', dose: 'Doxy 100mg c/12h IV + Clinda 900mg c/8h + Meropenem 2g c/8h IV', route: 'IV', duration: '60 días', note: 'Si resistencia confirmada a ciprofloxacino (cepas de laboratorio). Meropenem inhibe la pared bacteriana con alta eficacia.' }
+          {
+            drug: "Raxibacumab u obiltoxaximab · adyuvante",
+            dose: "Raxibacumab 40 mg/kg o obiltoxaximab 16 mg/kg",
+            route: "IV",
+            duration: "Dosis única",
+            note: "Seleccionar con salud pública, según disponibilidad y protocolo del producto."
+          }
         ],
-        allergyAlternatives: [
-          { drug: 'Linezolid + Meropenem', allergyTo: 'Ciprofloxacino + clindamicina', dose: 'Linezolid 600mg c/12h + Meropenem 2g c/8h IV', route: 'IV', duration: '60 días' }
-        ],
-        notes: '🔴 NOTIFICACIÓN URGENTE A SALUD PÚBLICA. Profilaxis post-exposición: ciprofloxacino 500mg c/12h VO × 60 días + vacuna (si disponible) para contactos. La descontaminación de la zona de exposición es esencial. Ántrax gastrointestinal: mismo esquema IV que inhalado.',
-        source: 'CDC · IDSA · Sanford Guide 2024'
+        allergyAlternatives: [],
+        notes: "Urgencia hospitalaria. Coordina tratamiento combinado, soporte y disponibilidad de antitoxina con infectología y salud pública.",
+        source: "CDC 2023 · Guidelines for the Prevention and Treatment of Anthrax, tabla 8"
       }
     }
   ]
@@ -456,41 +756,66 @@ const ANTIBIOTIC_DATA_TROPICAL = [
   icon: '🐇',
   subtypes: [
     {
-      id: 'tularemia-ulceroglandular',
-      name: 'Ulceroglandular / Glandular (Forma Más Frecuente)',
-      context: 'Úlcera cutánea en el punto de inoculación + adenopatía regional supurativa. Exposición a conejos, liebres, garrapatas. Fiebre + malestar general. Diagnóstico: serología o cultivo (nivel de bioseguridad alto).',
+      id: "tularemia-ulceroglandular",
+      name: "Ulceroglandular / Glandular (Forma Más Frecuente)",
+      context: "Úlcera cutánea en el punto de inoculación + adenopatía regional supurativa. Exposición a conejos, liebres, garrapatas. Fiebre + malestar general. Diagnóstico: serología o cultivo (nivel de bioseguridad alto).",
       treatment: {
         firstLine: [
-          { drug: 'Doxiciclina', dose: '100 mg c/12h', route: 'VO', duration: '14-21 días', note: 'Primera línea en formas leves-moderadas. Tasa de recaída mayor que con aminoglucósidos — alargar hasta 21 días para minimizarla.' },
-          { drug: 'Ciprofloxacino', dose: '500 mg c/12h', route: 'VO', duration: '14 días', note: 'Alternativa eficaz con menor tasa de recaída que doxiciclina según algunos estudios. Puede usarse en embarazo.' }
+          {
+            drug: "Ciprofloxacino",
+            dose: "750 mg cada 12 h",
+            route: "VO",
+            duration: "10 días",
+            note: "Pauta CDC para adultos. Ajustar según función renal y situación clínica."
+          },
+          {
+            drug: "Doxiciclina",
+            dose: "Carga de 200 mg, luego 100 mg cada 12 h",
+            route: "VO/IV",
+            duration: "14–21 días",
+            note: "Opción en cuadros apropiados; no usar sola en enfermedad grave."
+          }
         ],
         secondLine: [
-          { drug: 'Gentamicina', dose: '5 mg/kg/día', route: 'IV/IM', duration: '10 días', note: 'En formas moderadas-graves que requieren hospitalización. También primera opción en algunos protocolos europeos.' }
+          {
+            drug: "Gentamicina",
+            dose: "6 mg/kg cada 24 h",
+            route: "IV/IM",
+            duration: "10 días",
+            note: "Valorar si gravedad y situación clínica lo justifican. Individualizar peso, función renal y niveles."
+          }
         ],
-        allergyAlternatives: [
-          { drug: 'Estreptomicina', allergyTo: 'Gentamicina', dose: '7.5-10 mg/kg c/12h IM', route: 'IM', duration: '10 días', note: 'Estándar histórico. Actualmente escasa disponibilidad.' }
-        ],
-        notes: 'El drenaje de las adenopatías supurativas puede acortar el curso. Incubar 1-21 días (media 3-5). Las adenopatías pueden persistir semanas incluso con tratamiento correcto. Notificación obligatoria.',
-        source: 'CDC · IDSA · ESCMID · Sanford Guide 2024'
+        allergyAlternatives: [],
+        notes: "Coordina toma de muestras y avisa al laboratorio si se sospecha tularemia. Elige tratamiento según gravedad, edad, embarazo y evolución.",
+        source: "CDC 2025 · Tularemia Antimicrobial Treatment, tabla de adultos"
       }
     },
     {
-      id: 'tularemia-pulmonar',
-      name: 'Pulmonar / Tifoidea (Grave)',
-      context: 'Formas graves: neumonía tularémica (inhalación) o forma tifoidea sistémica sin puerta de entrada identificable. Alta mortalidad sin tratamiento. Bioterrorismo: inhalación de aerosoles.',
+      id: "tularemia-pulmonar",
+      name: "Pulmonar / Tifoidea (Grave)",
+      context: "Formas graves pulmonares o sistémicas. Requieren evaluación hospitalaria y soporte según gravedad.",
       treatment: {
         firstLine: [
-          { drug: 'Gentamicina', dose: '5 mg/kg/día', route: 'IV', duration: '10-14 días', note: 'Primera línea en formas graves. Monitorizar niveles y función renal.' },
-          { drug: 'Estreptomicina', dose: '7.5-10 mg/kg c/12h IM', route: 'IM', duration: '10-14 días', note: 'Histórico estándar de referencia — igualmente eficaz.' }
+          {
+            drug: "Gentamicina",
+            dose: "6 mg/kg cada 24 h",
+            route: "IV/IM",
+            duration: "10 días",
+            note: "Considerar aminoglucósido inicial en enfermedad grave. Individualizar con monitorización renal y de niveles."
+          }
         ],
         secondLine: [
-          { drug: 'Ciprofloxacino IV', dose: '400 mg c/12h', route: 'IV', duration: '10-14 días → completar VO hasta 21 días', note: 'Buena alternativa IV con conversión posterior a VO para completar el tratamiento.' }
+          {
+            drug: "Ciprofloxacino",
+            dose: "400 mg cada 8 h IV o 750 mg cada 12 h VO",
+            route: "IV/VO",
+            duration: "10 días",
+            note: "Opción eficaz; en enfermedad grave puede considerarse combinación con otra clase activa según valoración especializada."
+          }
         ],
-        allergyAlternatives: [
-          { drug: 'Doxiciclina IV', allergyTo: 'Aminoglucósidos + fluoroquinolonas', dose: '100 mg c/12h', route: 'IV', duration: '14-21 días', note: 'Mayor tasa de recaída que aminoglucósidos — vigilar respuesta clínica.' }
-        ],
-        notes: 'Profilaxis post-exposición (bioterrorismo): doxiciclina 100mg c/12h o ciprofloxacino 500mg c/12h × 14 días. Aislamiento respiratorio durante las primeras 48h de tratamiento (contagio por aerosol). La neumonía tularémica puede semejar otras neumonías atípicas — incluirla en el diagnóstico diferencial en viajeros/cazadores.',
-        source: 'CDC · IDSA · ESCMID · Sanford Guide 2024'
+        allergyAlternatives: [],
+        notes: "Para la atención habitual, CDC indica precauciones estándar. Avisa al laboratorio antes de enviar muestras y coordina con infectología y salud pública.",
+        source: "CDC 2025 · Tularemia Antimicrobial Treatment, tabla de adultos"
       }
     }
   ]
@@ -504,42 +829,81 @@ const ANTIBIOTIC_DATA_TROPICAL = [
   icon: '🦟',
   subtypes: [
     {
-      id: 'leishmaniasis-inmunocompetente',
-      name: 'Inmunocompetente',
-      context: 'Fiebre irregular prolongada + esplenomegalia masiva + pancitopenia + pérdida de peso. India, África oriental, Mediterráneo, América Latina. Diagnóstico: aspirado esplénico/medular/ganglionar + microscopia o PCR Leishmania.',
+      id: "leishmaniasis-inmunocompetente",
+      name: "Inmunocompetente",
+      context: "Fiebre irregular prolongada + esplenomegalia masiva + pancitopenia + pérdida de peso. India, África oriental, Mediterráneo, América Latina. Diagnóstico: aspirado esplénico/medular/ganglionar + microscopia o PCR Leishmania.",
       treatment: {
         firstLine: [
-          { drug: 'Anfotericina B liposomal', dose: '3 mg/kg/día días 1-5, 14 y 21 (total 21 mg/kg)', route: 'IV', duration: '10-21 días (según esquema)', note: 'Primera línea en países desarrollados y regiones de alta resistencia a antimoniales. Muy eficaz (>95%) con buen perfil de seguridad. Pauta alternativa: 10 mg/kg/día × 2d (algunos centros).' },
-          { drug: 'Miltefosina', dose: '2.5 mg/kg/día (máx 150 mg/día) en 2 tomas', route: 'VO con comida', duration: '28 días', note: 'Único tratamiento oral disponible. Disponibilidad limitada en algunos países. Contraindicado en embarazo y lactancia (teratogénico).' }
+          {
+            drug: "Anfotericina B liposomal",
+            dose: "3 mg/kg/día días 1-5, 14 y 21 (total 21 mg/kg)",
+            route: "IV",
+            duration: "7 dosis; días 1–5, 14 y 21",
+            note: "Primera línea en países desarrollados y regiones de alta resistencia a antimoniales. Muy eficaz (>95%) con buen perfil de seguridad. Pauta alternativa: 10 mg/kg/día × 2d (algunos centros)."
+          },
+          {
+            drug: "Miltefosina",
+            dose: "2,5 mg/kg/día (máx. 150 mg/día) en 3 tomas en el esquema ASTMH/IDSA",
+            route: "VO con comida",
+            duration: "28 días",
+            note: "Alternativa específica para L. donovani del subcontinente indio en pacientes elegibles. No usar en embarazo ni lactancia."
+          }
         ],
         secondLine: [
-          { drug: 'Antimoniato de meglumina (Glucantime®)', dose: '20 mg/kg/día IM o IV lenta', route: 'IM/IV', duration: '28-30 días', note: 'Primera línea histórica. Alta resistencia en la India (>60% en Bihar). Cardiotoxicidad (QT), hepatotoxicidad y pancreatitis — monitorización ECG y enzimas.' },
-          { drug: 'Anfotericina B desoxicolato', dose: '0.75-1 mg/kg/día en días alternos', route: 'IV', duration: '15-20 dosis', note: 'Si AnfB liposomal no disponible. Mayor nefrotoxicidad — hidratación intensiva.' }
+          {
+            drug: "Antimoniato de meglumina (Glucantime®)",
+            dose: "20 mg/kg/día IM o IV lenta",
+            route: "IM/IV",
+            duration: "28-30 días",
+            note: "Primera línea histórica. Alta resistencia en la India (>60% en Bihar). Cardiotoxicidad (QT), hepatotoxicidad y pancreatitis — monitorización ECG y enzimas."
+          },
+          {
+            drug: "Anfotericina B desoxicolato",
+            dose: "0.75-1 mg/kg/día en días alternos",
+            route: "IV",
+            duration: "15-20 dosis",
+            note: "Si AnfB liposomal no disponible. Mayor nefrotoxicidad — hidratación intensiva."
+          }
         ],
         allergyAlternatives: [
-          { drug: 'Paromomicina (Aminosidina)', allergyTo: 'AnfB + antimoniales + miltefosina', dose: '15-20 mg/kg/día IM', route: 'IM', duration: '21 días', note: 'Disponible en India. Ototoxicidad — evaluar audiometría. Menor eficacia que las anteriores en Europa.' }
+          {
+            drug: "Paromomicina (Aminosidina)",
+            allergyTo: "AnfB + antimoniales + miltefosina",
+            dose: "15-20 mg/kg/día IM",
+            route: "IM",
+            duration: "21 días",
+            note: "Disponible en India. Ototoxicidad — evaluar audiometría. Menor eficacia que las anteriores en Europa."
+          }
         ],
-        notes: 'Test de curación: aspirado a los 6 meses o serología decreciente. Recaída: 5-15% en inmunocompetentes. Declaración obligatoria. Profilaxis en perros (área mediterránea): collar de deltametrina + vacuna canina.',
-        source: 'WHO 2022 · IDSA · ESCMID · Sanford Guide 2024'
+        notes: "Individualizar por especie, región, estado inmunitario y embarazo. Coordinar diagnóstico y seguimiento por respuesta clínica.",
+        source: "CDC · Clinical Care of Leishmaniasis · ASTMH/IDSA 2016"
       }
     },
     {
-      id: 'leishmaniasis-vih',
-      name: 'Coinfección VIH / Inmunosupr. (Alto Riesgo de Recaída)',
-      context: 'CD4 <200/µL habitual. Presentación atípica frecuente (pulmón, piel, tubo digestivo). Alta tasa de recaída (>50% al año). Diagnóstico más difícil — serología puede ser negativa.',
+      id: "leishmaniasis-vih",
+      name: "Coinfección VIH / Inmunosupr. (Alto Riesgo de Recaída)",
+      context: "CD4 <200/µL habitual. Presentación atípica frecuente (pulmón, piel, tubo digestivo). Alta tasa de recaída (>50% al año). Diagnóstico más difícil — serología puede ser negativa.",
       treatment: {
         firstLine: [
-          { drug: 'Anfotericina B liposomal (inducción)', dose: '3-4 mg/kg/día días 1-5, 10, 17, 24, 31, 38 (total ~40 mg/kg)', route: 'IV', duration: 'Pauta de inducción intensificada (8-10 dosis)', note: 'La dosis total es mayor que en inmunocompetentes dada la alta tasa de recaída.' }
+          {
+            drug: "Anfotericina B liposomal · L. infantum/chagasi",
+            dose: "3–5 mg/kg cada 24 h o pauta intermitente de 4 mg/kg en días 1–5, 10, 17, 24, 31 y 38",
+            route: "IV",
+            duration: "Objetivo acumulado 20–60 mg/kg según pauta",
+            note: "Ejemplos NIH; individualizar según especie y región."
+          },
+          {
+            drug: "Anfotericina B liposomal + miltefosina · L. donovani",
+            dose: "5 mg/kg IV días 1, 3, 5, 7, 9 y 11 + miltefosina 50 mg VO cada 12 h",
+            route: "IV + VO",
+            duration: "Miltefosina 28 días en África oriental o 14 días en el contexto regional indicado por NIH",
+            note: "Pauta regional. Valorar embarazo, interacciones y disponibilidad."
+          }
         ],
-        secondLine: [
-          { drug: 'Anfotericina B liposomal (mantenimiento)', dose: '3-5 mg/kg cada 2-4 semanas', route: 'IV', duration: 'Indefinida hasta CD4 >200/µL × 6 meses con TAR', note: 'El mantenimiento profiláctico reduce la tasa de recaída a ~25%. Retirar cuando CD4 >200 sostenido.' },
-          { drug: 'Miltefosina + AnfB liposomal (combinación)', dose: 'Miltefosina 2.5 mg/kg/día × 28d + AnfB liposomal 3mg/kg/d × 5d', route: 'VO + IV', duration: '28 días combinado', note: 'Terapia combinada para reducir recaídas en coinfección VIH. En evaluación clínica.' }
-        ],
-        allergyAlternatives: [
-          { drug: 'Antimoniato de meglumina', allergyTo: 'AnfB liposomal no disponible', dose: '20 mg/kg/día IM × 28d → mantenimiento c/4 sem', route: 'IM', duration: 'Inducción + mantenimiento hasta CD4 >200', note: 'Cardiotoxicidad frecuente con pentamidina y antimoniales en VIH — monitorizar ECG.' }
-        ],
-        notes: 'Iniciar TAR siempre (esperar 2-4 semanas si posible para evitar SIRI). La recuperación del CD4 es la mejor "profilaxis" a largo plazo. PCR Leishmania en sangre como marcador de respuesta y recaída. Búsqueda activa en todos los pacientes VIH de zona endémica con esplenomegalia o pancitopenia.',
-        source: 'WHO 2022 · DHHS OI Guidelines 2024 · ESCMID · Sanford Guide 2024'
+        secondLine: [],
+        allergyAlternatives: [],
+        notes: "Inicia u optimiza TAR cuanto antes según NIH. Considera mantenimiento secundario según estado inmunitario y riesgo de recaída.",
+        source: "NIH · Leishmaniasis, infecciones oportunistas en VIH, revisión 2026 · OMS 2022"
       }
     }
   ]

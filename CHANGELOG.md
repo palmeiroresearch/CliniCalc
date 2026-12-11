@@ -4,6 +4,15 @@ Todos los cambios notables del proyecto están documentados aquí.
 
 ---
 
+## [2.0.3] - 2026-12-10
+
+- Inicio permite añadir o quitar una calculadora desde su ficha.
+- TFG incorpora validación de entradas, unidades y categorías KDIGO.
+- Glasgow describe la exploración de cada componente, registra los componentes no evaluables y contextualiza las recomendaciones de vía aérea.
+- Vasoactivos IV revisa las conversiones, las unidades y la validación de dosis y preparación.
+- La guía de antibioterapia empírica revisa 88 entidades y 194 escenarios, con referencias y pautas de dosis cuando corresponde. La validación clínica independiente y el cotejo con protocolos locales siguen pendientes.
+- La actualización de la web instalada prepara los recursos locales para el uso sin conexión antes de activar la nueva versión.
+
 ## [1.0.0-final] - 2025-01-31
 
 ### ✨ Implementación Completa

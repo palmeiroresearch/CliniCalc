@@ -139,6 +139,14 @@ function _abRenderTreatment(subtype) {
             📚 ${t.source}
         </p>` : '';
 
+    const approachHtml = t.approach?.length ? `
+        <div style="margin-bottom:16px;">
+            <h4 style="font-size:14px;margin-bottom:6px;">${t.approachTitle || 'Cómo elegir el tratamiento empírico'}</h4>
+            <ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.6;">
+                ${t.approach.map(step => `<li>${step}</li>`).join('')}
+            </ol>
+        </div>` : '';
+
     return `
         <div style="background:var(--bg-secondary);border-radius:var(--radius-md);
                     padding:12px 14px;margin-bottom:14px;">
@@ -147,9 +155,10 @@ function _abRenderTreatment(subtype) {
             </p>
         </div>
 
-        ${section('Primera Línea', '🟢', '#22c55e', '#22c55e18',
+        ${approachHtml}
+        ${section(t.firstLineTitle || 'Primera Línea', '🟢', '#22c55e', '#22c55e18',
             t.firstLine, e => _abDrugCard(e, '#22c55e'))}
-        ${section('Segunda Línea', '🟡', '#f59e0b', '#f59e0b18',
+        ${section(t.secondLineTitle || 'Segunda Línea', '🟡', '#f59e0b', '#f59e0b18',
             t.secondLine, e => _abDrugCard(e, '#f59e0b'))}
         ${section('Alternativa en Alergia', '🔴', '#ef4444', '#ef444418',
             t.allergyAlternatives, e => _abAllergyCard(e))}

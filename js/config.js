@@ -3,7 +3,7 @@
 // Metadata de las 70 Calculadoras Médicas
 // ============================================
 
-const APP_VERSION = '2.0.2';
+const APP_VERSION = '2.0.3';
 
 const CALCULATORS_CONFIG = [
     // === CATEGORÍA: RENAL === //
@@ -321,7 +321,7 @@ const CALCULATORS_CONFIG = [
         icon: '💉',
         category: 'critico',
         categoryLabel: 'UCI / Crítico',
-        description: 'Cálculo de tasa de infusión para 12 fármacos vasoactivos (vasopresores, inotrópicos, vasodilatadores) con dosis recomendadas y perlas clínicas',
+        description: 'Convierte la dosis prescrita de 12 fármacos vasoactivos en una tasa de infusión para bomba',
         formulas: ['ml/hr', 'gtt/min', 'ml/min']
     },
     {
@@ -794,14 +794,14 @@ const UNIT_CONVERSIONS = {
 
 // === INTERPRETACIONES CLÍNICAS === //
 const INTERPRETATIONS = {
-    // GFR (CKD-EPI / MDRD / Cockroft-Gault)
+    // Categorías de TFG indexada. KDIGO 2024, tabla 2.
     gfr: [
-        { min: 90, max: Infinity, stage: 'G1', label: 'Normal o elevado', color: 'success', description: 'Función renal normal con marcadores de daño renal' },
-        { min: 60, max: 89, stage: 'G2', label: 'Disminución leve', color: 'success', description: 'Función renal ligeramente disminuida' },
-        { min: 45, max: 59, stage: 'G3a', label: 'Disminución leve-moderada', color: 'warning', description: 'ERC moderada (KDIGO 2024)' },
-        { min: 30, max: 44, stage: 'G3b', label: 'Disminución moderada-severa', color: 'warning', description: 'ERC moderada-severa' },
-        { min: 15, max: 29, stage: 'G4', label: 'Disminución severa', color: 'danger', description: 'ERC severa - considerar preparación para TRR' },
-        { min: 0, max: 14, stage: 'G5', label: 'Falla renal', color: 'danger', description: 'ERC terminal - candidato a diálisis/trasplante' }
+        { min: 90, stage: 'G1', label: 'Normal o elevada', color: 'success', description: 'TFG estimada ≥90.' },
+        { min: 60, stage: 'G2', label: 'Disminución leve', color: 'success', description: 'TFG estimada desde 60 hasta menos de 90.' },
+        { min: 45, stage: 'G3a', label: 'Disminución leve a moderada', color: 'warning', description: 'TFG estimada desde 45 hasta menos de 60.' },
+        { min: 30, stage: 'G3b', label: 'Disminución moderada a severa', color: 'warning', description: 'TFG estimada desde 30 hasta menos de 45.' },
+        { min: 15, stage: 'G4', label: 'Disminución severa', color: 'danger', description: 'TFG estimada desde 15 hasta menos de 30.' },
+        { min: 0, stage: 'G5', label: 'Falla renal', color: 'danger', description: 'TFG estimada inferior a 15. La indicación de diálisis requiere evaluación clínica.' }
     ],
     
     // IMC
@@ -916,9 +916,9 @@ const INTERPRETATIONS = {
 
     // Glasgow (GCS)
     glasgow: [
-        { min: 13, max: 15, label: 'TCE leve / Alerta', color: 'success', description: 'Conciencia preservada o mínimamente alterada' },
-        { min: 9, max: 12, label: 'TCE moderado / Confusión', color: 'warning', description: 'Obnubilación — vigilancia estrecha, considerar TC craneal' },
-        { min: 3, max: 8, label: 'TCE severo / Coma', color: 'danger', description: 'Coma — intubación y neuroprotección; pronóstico reservado' }
+        { min: 13, max: 15, label: 'GCS 13–15', color: 'info', description: 'En el contexto de traumatismo craneoencefálico, corresponde al rango leve. Valora los componentes, los demás hallazgos y la evolución.' },
+        { min: 9, max: 12, label: 'GCS 9–12', color: 'warning', description: 'En el contexto de traumatismo craneoencefálico, corresponde al rango moderado. Valora la causa y repite la exploración para detectar deterioro.' },
+        { min: 3, max: 8, label: 'GCS ≤8', color: 'danger', description: 'Requiere valoración urgente de vía aérea, oxigenación y ventilación. En traumatismo craneal, solicita apoyo temprano para vía aérea avanzada. Si precisa traslado a una unidad de neurociencias, NICE indica intubación y ventilación.' }
     ],
 
     // NIHSS

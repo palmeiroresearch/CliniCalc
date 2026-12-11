@@ -122,6 +122,9 @@ const UI = {
         let html = '';
         history.forEach(item => {
             const calc = CALCULATORS_CONFIG.find(c => c.id === item.calculatorId);
+            const glasgow = getGlasgowHistoryResult(item);
+            const result = glasgow || item.result;
+            const interpretation = glasgow?.interpretation || item.interpretation;
             const date = new Date(item.timestamp);
             const timeAgo = this.getTimeAgo(date);
             
@@ -140,9 +143,9 @@ const UI = {
                         <div class="history-time">${timeAgo}</div>
                     </div>
                     <div class="history-result">
-                        <span class="result-value">${item.result.value} ${item.result.unit}</span>
-                        <span class="result-badge ${item.interpretation.color}">
-                            ${item.interpretation.label}
+                        <span class="result-value">${result.value} ${result.unit}</span>
+                        <span class="result-badge ${interpretation.color}">
+                            ${interpretation.label}
                         </span>
                     </div>
 

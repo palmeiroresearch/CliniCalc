@@ -23,19 +23,31 @@ const Calculators = {
 
     // === 1. GFR - FILTRADO GLOMERULAR === //
     calculateGFR(inputs, formula = 'CKD-EPI 2021') {
-        let { age, sex, creatinine, race, weight, height } = inputs;
-        const currentUnit = Storage.getSetting('units.creatinine');
-        
-        // Convertir creatinina a mg/dL si está en µmol/L
-        if (currentUnit === 'µmol/L') {
-            creatinine = creatinine / 88.42;
+        const { age, sex, race, weight } = inputs;
+        const creatinineUnit = inputs.creatinineUnit ?? Storage.getSetting('units.creatinine');
+        const weightUnit = inputs.weightUnit ?? Storage.getSetting('units.weight');
+        const creatinine = this.convertUnit(inputs.creatinine, creatinineUnit, 'mg/dL', 'creatinine');
+        const isClearance = formula === 'Cockroft-Gault'; // Clave histórica del historial.
+        const weightKg = this.convertUnit(weight, weightUnit, 'kg', 'weight');
+
+        if (!Number.isInteger(age) || age < 18 || age > 120 || !['M', 'F'].includes(sex)) {
+            return { error: 'Revisa la edad en años cumplidos (18–120) y el sexo para la ecuación.' };
         }
-        
-        let gfr = 0;
+        // Límites de captura de la app. No son intervalos de referencia clínica.
+        if (!Object.hasOwn(UNIT_CONVERSIONS.creatinine, creatinineUnit) ||
+            !Number.isFinite(creatinine) || creatinine < 0.05 || creatinine > 50) {
+            return { error: 'Creatinina fuera del intervalo de entrada. Revisa el valor, la unidad y el decimal del informe.' };
+        }
+        if (isClearance && (!Object.hasOwn(UNIT_CONVERSIONS.weight, weightUnit) ||
+            !Number.isFinite(weightKg) || weightKg < 10 || weightKg > 650)) {
+            return { error: 'Peso fuera del intervalo de entrada. Revisa el valor y la unidad.' };
+        }
+
+        let gfr;
         
         switch(formula) {
             case 'CKD-EPI 2021':
-                // Nueva fórmula sin raza (KDIGO 2024)
+                // NIDDK, ecuaciones para adultos: CKD-EPI 2021, creatinina IDMS.
                 const kappa = sex === 'F' ? 0.7 : 0.9;
                 const alpha = sex === 'F' ? -0.241 : -0.302;
                 const minRatio = Math.min(creatinine / kappa, 1);
@@ -47,7 +59,7 @@ const Calculators = {
                 break;
                 
             case 'CKD-EPI 2009':
-                // Fórmula antigua con raza
+                // NIDDK, ecuaciones históricas: CKD-EPI 2009.
                 const kappa09 = sex === 'F' ? 0.7 : 0.9;
                 const alpha09 = sex === 'F' ? -0.329 : -0.411;
                 const minRatio09 = Math.min(creatinine / kappa09, 1);
@@ -60,30 +72,43 @@ const Calculators = {
                 break;
                 
             case 'Cockroft-Gault':
-                // Requiere peso
+                // Cockcroft y Gault, 1976: aclaramiento con peso en kg.
                 const sexMultiplier = sex === 'F' ? 0.85 : 1;
-                gfr = ((140 - age) * weight * sexMultiplier) / (72 * creatinine);
+                gfr = ((140 - age) * weightKg * sexMultiplier) / (72 * creatinine);
                 break;
                 
             case 'MDRD':
-                // MDRD simplificada
+                // NIDDK, ecuaciones históricas: MDRD de cuatro variables, creatinina IDMS.
                 const sexFactorMDRD = sex === 'F' ? 0.742 : 1;
                 const raceFactorMDRD = race === 'black' ? 1.212 : 1;
                 gfr = 175 * Math.pow(creatinine, -1.154) * Math.pow(age, -0.203) * 
                       sexFactorMDRD * raceFactorMDRD;
                 break;
+            default:
+                return { error: 'Selecciona una ecuación disponible.' };
         }
-        
+
+        if (!Number.isFinite(gfr) || gfr <= 0) {
+            return { error: 'La ecuación no produjo un resultado válido. Revisa los datos.' };
+        }
+
+        const rounded = Math.round(gfr * 100) / 100;
+        const category = isClearance ? null : this.interpretGFR(gfr);
+        // Mantener el valor por debajo del corte si el redondeo cruzaría de categoría.
+        const value = category && this.interpretGFR(rounded) !== category
+            ? Math.floor(gfr * 100) / 100
+            : rounded;
         return {
-            value: Math.round(gfr * 10) / 10,
-            unit: formula === 'Cockroft-Gault' ? 'mL/min' : 'mL/min/1.73m²',
-            interpretation: this.interpretGFR(gfr)
+            value,
+            unit: isClearance ? 'mL/min' : 'mL/min/1.73m²',
+            interpretation: isClearance
+                ? { label: 'Aclaramiento de creatinina estimado', color: 'info', description: 'Cockcroft–Gault expresa el aclaramiento en mL/min sin indexar por superficie corporal.' }
+                : category
         };
     },
 
     interpretGFR(gfr) {
-        const range = INTERPRETATIONS.gfr.find(r => gfr >= r.min && gfr <= r.max);
-        return range || INTERPRETATIONS.gfr[INTERPRETATIONS.gfr.length - 1];
+        return INTERPRETATIONS.gfr.find(range => gfr >= range.min);
     },
 
     // === 2. CLEARANCE CREATININA 24H === //
@@ -643,19 +668,39 @@ const Calculators = {
     // === 18. GLASGOW COMA SCALE === //
     calculateGlasgow(inputs) {
         const { eyes, verbal, motor } = inputs;
-        const total = eyes + verbal + motor;
+        const isScore = (value, max) => Number.isInteger(value) && value >= 1 && value <= max;
+        if (!(eyes === 'NT' || isScore(eyes, 4)) ||
+            !(verbal === 'NT' || verbal === 'tube' || isScore(verbal, 5)) ||
+            !(motor === 'NT' || isScore(motor, 6))) {
+            return { error: 'Selecciona una respuesta válida para los tres componentes.' };
+        }
+
+        const verbalScore = verbal === 'tube' ? 'NT' : verbal;
+        const format = (label, value) => value === 'NT' ? `${label}–NT` : `${label}${value}`;
+        const notation = [format('E', eyes), format('V', verbalScore), format('M', motor)].join(' ');
+        const total = [eyes, verbalScore, motor].includes('NT') ? null : eyes + verbalScore + motor;
+        const interpretation = total === null
+            ? {
+                label: 'Sin total',
+                color: 'info',
+                description: verbal === 'tube'
+                    ? 'Respuesta verbal no evaluable por intubación o traqueostomía. Registra y sigue los componentes que se pueden explorar.'
+                    : 'Al menos un componente no es evaluable. Documenta el motivo y sigue los componentes disponibles.'
+            }
+            : this.interpretGlasgow(total);
 
         return {
-            value: total,
-            unit: 'puntos',
-            components: { eyes, verbal, motor },
-            interpretation: this.interpretGlasgow(total)
+            value: total ?? notation,
+            unit: total === null ? '' : 'puntos',
+            total,
+            notation,
+            components: { eyes, verbal: verbalScore, motor },
+            interpretation
         };
     },
 
     interpretGlasgow(score) {
-        const range = INTERPRETATIONS.glasgow.find(r => score >= r.min && score <= r.max);
-        return range || INTERPRETATIONS.glasgow[INTERPRETATIONS.glasgow.length - 1];
+        return INTERPRETATIONS.glasgow.find(r => score >= r.min && score <= r.max);
     },
 
     // === 19. TIMI RISK SCORE — UA/NSTEMI === //

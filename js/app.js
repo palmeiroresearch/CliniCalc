@@ -152,7 +152,7 @@ function createCalculatorModal(calc) {
     `;
     
     modal.innerHTML = `
-        <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
             <div>
                 <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">${calc.icon} ${calc.fullName}</h2>
                 <p style="font-size: 13px; color: var(--text-secondary);">${calc.description}</p>
@@ -164,8 +164,21 @@ function createCalculatorModal(calc) {
                 </svg>
             </button>
         </div>
+        <button type="button" id="calculatorHomeButton" class="btn btn-secondary" style="margin-bottom: 20px; min-height: 44px;"></button>
         <div id="calculatorContent"></div>
     `;
+
+    const homeButton = modal.querySelector('#calculatorHomeButton');
+    const updateHomeButton = () => {
+        homeButton.textContent = Storage.getMainScreen().includes(calc.id)
+            ? 'Quitar de Inicio'
+            : 'Añadir a Inicio';
+    };
+    updateHomeButton();
+    homeButton.addEventListener('click', () => {
+        toggleCalcInMainScreen(calc.id);
+        updateHomeButton();
+    });
     
     overlay.appendChild(modal);
     document.body.appendChild(overlay);
@@ -278,18 +291,15 @@ function loadCalculatorForm(calc) {
 function createGFRForm() {
     const units = Storage.getSettings().units;
     
-    // Ajustar validación según unidad
-    const crMax = units.creatinine === 'mg/dL' ? 20 : 2000;
-    
     return `
-        <form id="gfrForm" onsubmit="calculateGFR(event)">
+        <form id="gfrForm" onsubmit="calculateGFR(event)" oninput="clearGFRResult()">
             <div class="form-group" style="margin-bottom: 16px;">
                 <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Fórmula</label>
                 <select id="gfrFormula" class="form-input" onchange="toggleGFRFields()">
                     <option value="CKD-EPI 2021">CKD-EPI 2021 (Recomendada - sin raza)</option>
-                    <option value="CKD-EPI 2009">CKD-EPI 2009 (con factor racial)</option>
-                    <option value="Cockroft-Gault">Cockroft-Gault (requiere peso)</option>
-                    <option value="MDRD">MDRD (con factor racial)</option>
+                    <option value="CKD-EPI 2009">CKD-EPI 2009 (histórica)</option>
+                    <option value="Cockroft-Gault">Cockcroft–Gault (aclaramiento)</option>
+                    <option value="MDRD">MDRD (histórica)</option>
                 </select>
             </div>
             
@@ -311,14 +321,14 @@ function createGFRForm() {
                 <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">
                     Creatinina sérica (${units.creatinine})
                 </label>
-                <input type="number" id="gfrCreatinine" required step="any" min="0.1" max="${crMax}" class="form-input">
+                <input type="number" id="gfrCreatinine" required step="any" min="0" class="form-input">
             </div>
             
             <div id="gfrWeightField" class="form-group" style="margin-bottom: 16px; display: none;">
                 <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">
                     Peso (${units.weight}) <span style="color: var(--danger);">*</span>
                 </label>
-                <input type="number" id="gfrWeight" step="any" min="30" max="300" class="form-input">
+                <input type="number" id="gfrWeight" step="any" min="0" class="form-input" disabled>
             </div>
             
             <div id="gfrRaceField" class="form-group" style="margin-bottom: 16px; display: none;">
@@ -333,7 +343,18 @@ function createGFRForm() {
                 🧮 Calcular GFR
             </button>
         </form>
+        <p id="gfrError" role="alert" style="color: var(--danger);" hidden></p>
         <div id="gfrResult" style="display: none; margin-top: 24px;"></div>
+        <details style="margin-top: 20px;">
+            <summary style="cursor: pointer; font-weight: 600;">Perlas clínicas y fuentes</summary>
+            <ul style="padding-left: 22px; margin-top: 8px;">
+                <li>CKD-EPI 2021 usa creatinina sérica estandarizada a IDMS. CKD-EPI 2009 y MDRD se muestran como referencia histórica.</li>
+                <li>Si la creatinina cambia rápidamente, como en una lesión renal aguda, la TFG estimada puede ser poco fiable.</li>
+                <li>La evaluación de enfermedad renal crónica requiere evidencia de cronicidad de al menos tres meses. Considera también la albuminuria y otros marcadores de daño renal.</li>
+                <li>Cerca de un umbral de decisión, una estimación con creatinina y cistatina C puede mejorar la precisión.</li>
+            </ul>
+            <p style="margin-top: 8px;"><a href="https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf" target="_blank" rel="noopener">KDIGO 2024</a> · <a href="https://www.niddk.nih.gov/research-funding/research-programs/kidney-clinical-research-epidemiology/laboratory/glomerular-filtration-rate-equations/adults" target="_blank" rel="noopener">NIDDK</a></p>
+        </details>
     `;
 }
 
@@ -348,12 +369,14 @@ function toggleGFRFields() {
     // Reset
     weightField.style.display = 'none';
     weightInput.required = false;
+    weightInput.disabled = true;
     raceField.style.display = 'none';
     
     // Cockroft-Gault necesita peso
     if (formula === 'Cockroft-Gault') {
         weightField.style.display = 'block';
         weightInput.required = true;
+        weightInput.disabled = false;
     }
     
     // CKD-EPI 2009 y MDRD necesitan raza
@@ -362,30 +385,40 @@ function toggleGFRFields() {
     }
 }
 
+function clearGFRResult() {
+    document.getElementById('gfrError').hidden = true;
+    document.getElementById('gfrResult').style.display = 'none';
+}
+
 function calculateGFR(event) {
     event.preventDefault();
     
     const formula = document.getElementById('gfrFormula').value;
-    const age = parseInt(document.getElementById('gfrAge').value);
+    const age = document.getElementById('gfrAge').valueAsNumber;
     const sex = document.getElementById('gfrSex').value;
-    const creatinine = parseFloat(document.getElementById('gfrCreatinine').value);
+    const creatinine = document.getElementById('gfrCreatinine').valueAsNumber;
     
     // Peso solo para Cockroft-Gault
     const weightInput = document.getElementById('gfrWeight');
-    const weight = weightInput && weightInput.value ? parseFloat(weightInput.value) : null;
+    const weight = formula === 'Cockroft-Gault' ? weightInput.valueAsNumber : null;
     
     // Raza solo para CKD-EPI 2009 y MDRD
     const raceInput = document.getElementById('gfrRace');
     const race = raceInput ? raceInput.value : 'other';
     
-    const inputs = { age, sex, creatinine, weight, race };
+    const { creatinine: creatinineUnit, weight: weightUnit } = Storage.getSettings().units;
+    const inputs = { age, sex, creatinine, weight, race, creatinineUnit, weightUnit };
     const result = Calculators.calculateGFR(inputs, formula);
+    clearGFRResult();
+    if (result.error) {
+        const error = document.getElementById('gfrError');
+        error.textContent = result.error;
+        error.hidden = false;
+        return;
+    }
     
     // Mostrar resultado
-    displayResult(result, inputs, 1, 'GFR', formula);
-    
-    // Guardar en historial
-    Storage.addToHistory({
+    const item = Storage.addToHistory({
         calculatorId: 1,
         calculatorName: 'GFR',
         formula: formula,
@@ -393,9 +426,10 @@ function calculateGFR(event) {
         result: result,
         interpretation: result.interpretation
     });
+    displayGFRResult(result, item.id);
 }
 
-function displayResult(result, inputs, calcId, calcName, formula) {
+function displayGFRResult(result, itemId) {
     const container = document.getElementById('gfrResult');
     
     container.innerHTML = `
@@ -417,7 +451,7 @@ function displayResult(result, inputs, calcId, calcName, formula) {
         </div>
         
         <div style="display: flex; gap: 12px; margin-top: 16px;">
-            <button class="btn btn-secondary" onclick="shareGFRResult()" style="flex: 1;">
+            <button class="btn btn-secondary" onclick="shareResult('${itemId}')" style="flex: 1;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/>
                     <polyline points="16 6 12 2 8 6"/>
@@ -425,7 +459,7 @@ function displayResult(result, inputs, calcId, calcName, formula) {
                 </svg>
                 Compartir
             </button>
-            <button class="btn btn-secondary" onclick="document.getElementById('gfrForm').reset(); document.getElementById('gfrResult').style.display='none';" style="flex: 1;">
+            <button class="btn btn-secondary" onclick="document.getElementById('gfrForm').reset(); toggleGFRFields(); clearGFRResult();" style="flex: 1;">
                 🔄 Nuevo Cálculo
             </button>
         </div>
@@ -435,11 +469,6 @@ function displayResult(result, inputs, calcId, calcName, formula) {
     
     // Animar aparición
     container.style.animation = 'slideDown 0.4s ease';
-}
-
-function shareGFRResult() {
-    // Implementar compartir
-    UI.showToast('Resultado copiado al portapapeles', 'success');
 }
 
 // === HISTORIAL === //
@@ -453,6 +482,14 @@ function recalculate(itemId) {
     requestAnimationFrame(() => {
         if (!item.inputs) return;
 
+        if (item.calculatorId === 18) {
+            GLASGOW_COMPONENTS.forEach(({ id, key }) => {
+                document.getElementById(id).value = item.inputs[key] ?? '';
+            });
+            updateGlasgowTotal();
+            return;
+        }
+
         // Si hay fórmula (ej. GFR), intentar seleccionarla
         if (item.formula) {
             const formulaEl = document.querySelector('select[id$="Formula"], select[id*="formula"]');
@@ -460,6 +497,24 @@ function recalculate(itemId) {
                 formulaEl.value = item.formula;
                 formulaEl.dispatchEvent(new Event('change', { bubbles: true }));
             }
+        }
+
+        if (item.calculatorId === 1) {
+            const { age, sex, creatinine, race, weight, creatinineUnit, weightUnit } = item.inputs;
+            const units = Storage.getSettings().units;
+            document.getElementById('gfrAge').value = age;
+            document.getElementById('gfrSex').value = sex;
+            document.getElementById('gfrRace').value = race || 'other';
+            if (Object.hasOwn(UNIT_CONVERSIONS.creatinine, creatinineUnit)) {
+                document.getElementById('gfrCreatinine').value = Calculators.convertUnit(creatinine, creatinineUnit, units.creatinine, 'creatinine');
+            }
+            if (weight != null && Object.hasOwn(UNIT_CONVERSIONS.weight, weightUnit)) {
+                document.getElementById('gfrWeight').value = Calculators.convertUnit(weight, weightUnit, units.weight, 'weight');
+            }
+            if (!creatinineUnit || (item.formula === 'Cockroft-Gault' && !weightUnit)) {
+                UI.showToast('Este registro no guardó las unidades. Vuelve a introducir los valores del informe.', 'warning');
+            }
+            return;
         }
 
         Object.entries(item.inputs).forEach(([key, value]) => {
@@ -493,6 +548,11 @@ function shareResult(itemId) {
         ? `👤 *${item.patientName}*${item.bedNumber ? ` · Cama ${item.bedNumber}` : ''}\n`
         : '';
     const formulaLine = item.formula ? ` (${item.formula})` : '';
+    const glasgow = getGlasgowHistoryResult(item);
+    const interpretation = glasgow?.interpretation || item.interpretation;
+    const resultLine = glasgow
+        ? (glasgow.total === null ? glasgow.notation : `${glasgow.notation} · ${glasgow.total}/15`)
+        : `${item.result.value} ${item.result.unit}`;
     const date = new Date(item.timestamp).toLocaleString('es-ES', {
         day: '2-digit', month: '2-digit', year: 'numeric',
         hour: '2-digit', minute: '2-digit'
@@ -500,9 +560,9 @@ function shareResult(itemId) {
 
     const text = `🏥 *CliniCalc — ${item.calculatorName}${formulaLine}*
 ${patientLine}
-📊 Resultado: *${item.result.value} ${item.result.unit}*
-🔍 ${item.interpretation.label}
-${item.interpretation.description}
+📊 Resultado: *${resultLine}*
+🔍 ${interpretation.label}
+${interpretation.description}
 
 📅 ${date}
 _Calculado con CliniCalc_`;
@@ -788,7 +848,10 @@ function showFullResult(itemId) {
     if (!item) return;
 
     let bodyHTML;
-    if (item.calculatorId === 28) {
+    const glasgow = getGlasgowHistoryResult(item);
+    if (glasgow) {
+        bodyHTML = renderGlasgowResult(glasgow);
+    } else if (item.calculatorId === 28) {
         const r = Calculators.calculateDKA(item.inputs);
         bodyHTML = buildDKAProtocolHTML(r, item.inputs);
     } else if (item.calculatorId === 31) {

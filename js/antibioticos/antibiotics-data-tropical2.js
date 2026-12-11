@@ -14,27 +14,38 @@ const ANTIBIOTIC_DATA_TROPICAL2 = [
   icon: '🦟',
   subtypes: [
     {
-      id: 'dengue-sin-alarma',
-      name: 'Sin signos de alarma',
-      context: 'Fiebre + 2 criterios (náuseas/vómitos, exantema, mialgias/artralgias, prueba del torniquete positiva, leucopenia) sin signos de alarma. Manejo ambulatorio.',
+      id: "dengue-sin-alarma",
+      name: "Sin signos de alarma",
+      context: "Fiebre + 2 criterios (náuseas/vómitos, exantema, mialgias/artralgias, prueba del torniquete positiva, leucopenia) sin signos de alarma. Manejo ambulatorio.",
       treatment: {
         firstLine: [
-          { drug: 'Paracetamol', dose: '500-1000 mg c/6-8h (máx. 3 g/día)', route: 'VO', duration: 'Según fiebre/dolor', note: 'NO usar AINEs (ibuprofeno, ácido acetilsalicílico) — riesgo de sangrado' }
+          {
+            drug: "Paracetamol",
+            dose: "500-1000 mg c/6-8h (máx. 3 g/día)",
+            route: "VO",
+            duration: "Según fiebre/dolor",
+            note: "NO usar AINEs (ibuprofeno, ácido acetilsalicílico) — riesgo de sangrado"
+          }
         ],
-        notes: 'No existe antiviral específico. Hidratación oral abundante, reposo, control ambulatorio de hematocrito y plaquetas cada 24-48h. Educar en signos de alarma para reconsulta inmediata (dolor abdominal intenso, vómitos persistentes, sangrado, letargia).',
-        source: 'OMS 2009 · PAHO Dengue Guidelines'
+        notes: "Prioriza hidratación oral y seguimiento según riesgo y fase de la enfermedad. Reconsulta ante dolor abdominal intenso, vómitos persistentes, sangrado, letargia o deterioro. Evita aspirina y AINE.",
+        source: "OMS 2025 · Manejo clínico de enfermedades arbovirales · OPS dengue"
       }
     },
     {
-      id: 'dengue-con-alarma-grave',
-      name: 'Con signos de alarma / Dengue grave',
-      context: 'Dolor abdominal intenso, vómitos persistentes, acumulación de líquidos, sangrado de mucosas, letargia, hepatomegalia, aumento del hematocrito con caída rápida de plaquetas, o shock/extravasación grave de plasma.',
+      id: "dengue-con-alarma-grave",
+      name: "Con signos de alarma / Dengue grave",
+      context: "Dolor abdominal intenso, vómitos persistentes, acumulación de líquidos, sangrado de mucosas, letargia, hepatomegalia, aumento del hematocrito con caída rápida de plaquetas, o shock/extravasación grave de plasma.",
       treatment: {
         firstLine: [
-          { drug: 'Fluidoterapia IV con cristaloides (Ringer lactato/SSN 0,9%)', dose: 'Guiada por hematocrito seriado y estado hemodinámico', route: 'IV', duration: 'Según evolución (fase crítica 24-48h)' }
+          {
+            drug: "Fluidoterapia IV con cristaloides (Ringer lactato/SSN 0,9%)",
+            dose: "Guiada por hematocrito seriado y estado hemodinámico",
+            route: "IV",
+            duration: "Según evolución (fase crítica 24-48h)"
+          }
         ],
-        notes: 'Hospitalización obligatoria. Monitorización estrecha de hematocrito, plaquetas, diuresis y signos de shock. Transfusión de hemoderivados solo si sangrado significativo (no profilácticamente por trombocitopenia aislada). UCI si shock por dengue o fallo orgánico. No hay tratamiento antibiótico ni antiviral específico.',
-        source: 'OMS 2009 · PAHO Dengue Guidelines'
+        notes: "Monitoriza perfusión, diuresis, hematocrito y evolución. Individualiza líquidos según respuesta y fase clínica para evitar sobrecarga. La trombocitopenia aislada sin sangrado no indica transfusión profiláctica de plaquetas.",
+        source: "OMS 2025 · Manejo clínico de enfermedades arbovirales · OPS dengue"
       }
     }
   ]
@@ -48,34 +59,58 @@ const ANTIBIOTIC_DATA_TROPICAL2 = [
   icon: '🦠',
   subtypes: [
     {
-      id: 'tifoidea-no-complicada',
-      name: 'No complicada',
-      context: 'Fiebre prolongada, dolor abdominal, cefalea, en paciente procedente de zona endémica o con viaje reciente, sin signos de gravedad.',
+      id: "tifoidea-no-complicada",
+      name: "No complicada",
+      context: "Fiebre prolongada, dolor abdominal, cefalea, en paciente procedente de zona endémica o con viaje reciente, sin signos de gravedad.",
       treatment: {
         firstLine: [
-          { drug: 'Ceftriaxona', dose: '2 g/día', route: 'IV', duration: '7-14 días' },
-          { drug: 'Cefixima', dose: '400 mg c/12h', route: 'VO', duration: '7-14 días', note: 'Alternativa oral en zonas con resistencia a fluoroquinolonas' }
+          {
+            drug: "Azitromicina",
+            dose: "1 g el primer día; luego 500 mg cada 24 h como pauta de referencia",
+            route: "VO",
+            duration: "7 días en total según pauta y evolución",
+            note: "Ejemplo donde la susceptibilidad esperada respalda azitromicina. Revisar antecedentes de viaje y resistencia."
+          }
         ],
         secondLine: [
-          { drug: 'Azitromicina', dose: '500 mg/día', route: 'VO', duration: '5-7 días', note: 'Buena opción si alta tasa local de resistencia a quinolonas' }
+          {
+            drug: "Ceftriaxona",
+            dose: "2 g cada 24 h",
+            route: "IV",
+            duration: "Según evolución y susceptibilidad",
+            note: "Opción en viajeros de la mayoría de regiones cuando el riesgo de resistencia a ceftriaxona es bajo."
+          }
         ],
-        allergyAlternatives: [
-          { drug: 'Ciprofloxacino', allergyTo: 'β-lactámicos', dose: '500 mg c/12h', route: 'VO', duration: '7-10 días', note: 'Usar solo si se confirma o es muy probable la sensibilidad — resistencia a fluoroquinolonas ampliamente diseminada (sur de Asia)' }
-        ],
-        notes: 'Evitar antipiréticos con efecto antiplaquetario si hay sospecha de complicación hemorrágica intestinal. Confirmar con hemocultivo/cultivo de médula ósea cuando sea posible.',
-        source: 'OMS · IDSA · Sanford Guide 2024'
+        allergyAlternatives: [],
+        notes: "Obtén hemocultivos y ajusta a susceptibilidad. CDC desaconseja fluoroquinolonas empíricas por resistencia frecuente. En sospecha de cepas XDR, adapta a origen y epidemiología.",
+        source: "CDC Yellow Book 2026 · Typhoid and Paratyphoid Fever · OMS AWaRe Antibiotic Book, dosificación"
       }
     },
     {
-      id: 'tifoidea-grave',
-      name: 'Grave / complicada (shock, perforación, encefalopatía)',
-      context: 'Fiebre tifoidea con shock séptico, delirio/encefalopatía tifoídica o perforación intestinal.',
+      id: "tifoidea-grave",
+      name: "Grave / complicada (shock, perforación, encefalopatía)",
+      context: "Fiebre tifoidea con shock séptico, delirio/encefalopatía tifoídica o perforación intestinal.",
       treatment: {
         firstLine: [
-          { drug: 'Ceftriaxona + Dexametasona', dose: '2 g/día IV + 3 mg/kg dosis inicial luego 1 mg/kg c/6h x8 dosis', route: 'IV', duration: 'Ceftriaxona 10-14 días' }
+          {
+            drug: "Ceftriaxona",
+            dose: "2 g cada 24 h",
+            route: "IV",
+            duration: "Según respuesta, foco y susceptibilidad",
+            note: "Si el perfil epidemiológico respalda actividad. Si riesgo de XDR, valorar la alternativa con infectología."
+          },
+          {
+            drug: "Meropenem · alto riesgo de XDR con enfermedad complicada",
+            dose: "1 g cada 8 h como dosis de referencia intravenosa en adultos",
+            route: "IV",
+            duration: "Individualizar",
+            note: "Ejemplo cuando un carbapenémico está indicado por epidemiología. Ajustar según función renal."
+          }
         ],
-        notes: 'La Dexametasona reduce la mortalidad en fiebre tifoídica grave con delirio/shock/obnubilación (ensayo clásico de Hoffman). Perforación intestinal → manejo quirúrgico urgente además del antibiótico.',
-        source: 'Hoffman et al. NEJM · OMS'
+        notes: "Evalúa shock, perforación, hemorragia y otros focos. CDC recomienda considerar carbapenémico empírico para enfermedad complicada con exposición vinculada a resistencia a ceftriaxona, por ejemplo en Pakistán o Irak. Ajusta según cultivos.",
+        source: "CDC Yellow Book 2026 · Typhoid and Paratyphoid Fever · OMS AWaRe y UCSF IDMP, dosificación",
+        secondLine: [],
+        allergyAlternatives: []
       }
     }
   ]
@@ -89,30 +124,48 @@ const ANTIBIOTIC_DATA_TROPICAL2 = [
   icon: '🦠',
   subtypes: [
     {
-      id: 'chagas-fase-aguda',
-      name: 'Fase aguda',
-      context: 'Infección reciente por Trypanosoma cruzi (vectorial, transfusional, congénita u oral) — fiebre, chagoma/signo de Romaña, o hallazgo parasitológico/serológico agudo.',
+      id: "chagas-fase-aguda",
+      name: "Fase aguda",
+      context: "Infección reciente por Trypanosoma cruzi (vectorial, transfusional, congénita u oral) — fiebre, chagoma/signo de Romaña, o hallazgo parasitológico/serológico agudo.",
       treatment: {
         firstLine: [
-          { drug: 'Benznidazol', dose: '5-7 mg/kg/día dividido c/12h', route: 'VO', duration: '60 días' }
+          {
+            drug: "Benznidazol",
+            dose: "5–8 mg/kg/día en 2 dosis como referencia NIH en adultos con VIH; la mayoría de expertos limita a 300 mg/día",
+            route: "VO",
+            duration: "60 días",
+            note: "Pauta de referencia en adultos con VIH. En otros pacientes consulta la pauta por edad, peso y protocolo nacional; monitoriza toxicidad."
+          }
         ],
         secondLine: [
-          { drug: 'Nifurtimox', dose: '8-10 mg/kg/día dividido c/6-8h', route: 'VO', duration: '60-90 días', note: 'Si intolerancia o contraindicación a Benznidazol' }
+          {
+            drug: "Nifurtimox",
+            dose: "8-10 mg/kg/día dividido c/6-8h",
+            route: "VO",
+            duration: "60-90 días",
+            note: "Si intolerancia o contraindicación a Benznidazol"
+          }
         ],
-        notes: 'Iniciar tratamiento lo antes posible — la eficacia antiparasitaria es mayor en fase aguda. Monitorizar toxicidad hematológica, hepática y cutánea (frecuente con ambos fármacos).',
-        source: 'OMS · PAHO Chagas Guidelines · DNDi'
+        notes: "Coordina confirmación, tratamiento y seguimiento especializado. En inmunosupresión, valora reactivación y seguimiento parasitológico; individualiza supresión secundaria.",
+        source: "NIH · Chagas en adultos y adolescentes con VIH, revisión 2026 · CDC, atención clínica de Chagas"
       }
     },
     {
-      id: 'chagas-reactivacion',
-      name: 'Reactivación en inmunosuprimido (VIH, trasplante)',
-      context: 'Reactivación de infección crónica en paciente con VIH avanzado, trasplante de órgano sólido o inmunosupresión farmacológica — puede cursar con meningoencefalitis o miocarditis grave.',
+      id: "chagas-reactivacion",
+      name: "Reactivación en inmunosuprimido (VIH, trasplante)",
+      context: "Reactivación de infección crónica en paciente con VIH avanzado, trasplante de órgano sólido o inmunosupresión farmacológica — puede cursar con meningoencefalitis o miocarditis grave.",
       treatment: {
         firstLine: [
-          { drug: 'Benznidazol', dose: '5-7 mg/kg/día dividido c/12h', route: 'VO', duration: '60 días, iniciar precozmente ante sospecha' }
+          {
+            drug: "Benznidazol",
+            dose: "5–8 mg/kg/día en 2 dosis como referencia NIH en adultos con VIH; la mayoría de expertos limita a 300 mg/día",
+            route: "VO",
+            duration: "60 días, iniciar precozmente ante sospecha",
+            note: "Pauta de referencia en adultos con VIH. En otros pacientes consulta la pauta por edad, peso y protocolo nacional; monitoriza toxicidad."
+          }
         ],
-        notes: 'En trasplante o inmunosupresión persistente, valorar profilaxis secundaria prolongada tras el tratamiento agudo. Vigilar recuento parasitario (PCR/gota gruesa) para evaluar respuesta.',
-        source: 'PAHO Chagas Guidelines'
+        notes: "Coordina confirmación, tratamiento y seguimiento especializado. En inmunosupresión, valora reactivación y seguimiento parasitológico; individualiza supresión secundaria.",
+        source: "NIH · Chagas en adultos y adolescentes con VIH, revisión 2026 · CDC, atención clínica de Chagas"
       }
     }
   ]
@@ -126,30 +179,46 @@ const ANTIBIOTIC_DATA_TROPICAL2 = [
   icon: '⚠️',
   subtypes: [
     {
-      id: 'botulismo-alimentario',
-      name: 'Transmitido por alimentos',
-      context: 'Parálisis flácida descendente simétrica, afectación de pares craneales (diplopía, disfagia, disartria) tras ingesta de alimento contaminado (conservas caseras, enlatados).',
+      id: "botulismo-alimentario",
+      name: "Transmitido por alimentos",
+      context: "Parálisis flácida descendente simétrica, afectación de pares craneales (diplopía, disfagia, disartria) tras ingesta de alimento contaminado (conservas caseras, enlatados).",
       treatment: {
         firstLine: [
-          { drug: 'Antitoxina botulínica equina heptavalente', dose: 'Dosis única según protocolo de salud pública', route: 'IV', duration: 'Administrar lo antes posible, sin esperar confirmación de laboratorio' }
+          {
+            drug: "Antitoxina botulínica equina heptavalente",
+            dose: "Adultos: 1 vial de antitoxina heptavalente, diluido y administrado conforme al producto y protocolo",
+            route: "IV",
+            duration: "Administrar lo antes posible, sin esperar confirmación de laboratorio"
+          }
         ],
-        notes: 'NO administrar antibióticos: no eliminan la toxina ya liberada y los aminoglucósidos/clindamicina pueden potenciar el bloqueo neuromuscular y empeorar la parálisis. Monitorización respiratoria estrecha en UCI — el soporte ventilatorio es la piedra angular del tratamiento. Notificación obligatoria a salud pública.',
-        source: 'CDC Botulism Guidelines'
+        notes: "Coordina antitoxina y soporte respiratorio de inmediato con salud pública. No esperes confirmación de laboratorio para tratar si está indicada. Los antibióticos no neutralizan la toxina del botulismo alimentario.",
+        source: "CDC · Clinical Guidelines for Diagnosis and Treatment of Botulism, 2021"
       }
     },
     {
-      id: 'botulismo-herida',
-      name: 'De herida',
-      context: 'Botulismo secundario a colonización de una herida (clásicamente asociado a uso de drogas inyectables) por Clostridium botulinum.',
+      id: "botulismo-herida",
+      name: "De herida",
+      context: "Botulismo secundario a colonización de una herida (clásicamente asociado a uso de drogas inyectables) por Clostridium botulinum.",
       treatment: {
         firstLine: [
-          { drug: 'Antitoxina botulínica + Penicilina G', dose: 'Antitoxina según protocolo + Penicilina G 3-4 millones UI c/4h', route: 'IV', duration: 'Penicilina 7-10 días' }
+          {
+            drug: "Antitoxina botulínica + Penicilina G",
+            dose: "Antitoxina heptavalente: en adultos, 1 vial según protocolo. Penicilina G: 3–4 millones de unidades cada 4 h como referencia si procede",
+            route: "IV",
+            duration: "Penicilina 7-10 días"
+          }
         ],
         secondLine: [
-          { drug: 'Metronidazol', dose: '500 mg c/8h', route: 'IV', duration: '7-10 días', note: 'Alternativa a Penicilina G' }
+          {
+            drug: "Metronidazol",
+            dose: "500 mg c/8h",
+            route: "IV",
+            duration: "7-10 días",
+            note: "Alternativa a Penicilina G"
+          }
         ],
-        notes: 'A diferencia del botulismo alimentario, aquí SÍ está indicado el antibiótico dirigido a erradicar C. botulinum del foco, junto con desbridamiento quirúrgico de la herida y la antitoxina.',
-        source: 'CDC Botulism Guidelines'
+        notes: "Coordina antitoxina y soporte urgente. Valora desbridamiento y antimicrobianos para la infección de la herida, con especial atención a fármacos que pueden agravar el bloqueo neuromuscular.",
+        source: "CDC · Clinical Guidelines for Diagnosis and Treatment of Botulism, 2021 · Dosis de penicilina según protocolo institucional"
       }
     }
   ]
@@ -163,35 +232,69 @@ const ANTIBIOTIC_DATA_TROPICAL2 = [
   icon: '🐀',
   subtypes: [
     {
-      id: 'peste-bubonica',
-      name: 'Bubónica',
-      context: 'Fiebre alta de inicio brusco con adenopatía dolorosa (bubón) tras exposición a pulgas/roedores en zona endémica.',
+      id: "peste-bubonica",
+      name: "Bubónica",
+      context: "Fiebre alta de inicio brusco con adenopatía dolorosa (bubón) tras exposición a pulgas/roedores en zona endémica.",
       treatment: {
         firstLine: [
-          { drug: 'Estreptomicina', dose: '1 g IM c/12h', route: 'IM', duration: '10 días' },
-          { drug: 'Gentamicina', dose: '5 mg/kg/día', route: 'IV/IM', duration: '10 días', note: 'Alternativa más disponible que la Estreptomicina' }
+          {
+            drug: "Ciprofloxacino",
+            dose: "400 mg IV cada 8 h o 750 mg VO cada 12 h",
+            route: "IV/VO",
+            duration: "10–14 días",
+            note: "Referencia CDC en adultos; ajusta función renal y vía por gravedad."
+          },
+          {
+            drug: "Gentamicina",
+            dose: "5 mg/kg cada 24 h",
+            route: "IV/IM",
+            duration: "10–14 días",
+            note: "Monitorizar niveles y función renal."
+          }
         ],
         secondLine: [
-          { drug: 'Doxiciclina', dose: '100 mg c/12h', route: 'IV/VO', duration: '10-14 días' },
-          { drug: 'Ciprofloxacino', dose: '400 mg IV c/12h → 500 mg VO c/12h', route: 'IV/VO', duration: '10-14 días' }
+          {
+            drug: "Doxiciclina",
+            dose: "100 mg c/12h",
+            route: "IV/VO",
+            duration: "10-14 días"
+          },
+          {
+            drug: "Ciprofloxacino",
+            dose: "400 mg IV c/12h → 500 mg VO c/12h",
+            route: "IV/VO",
+            duration: "10-14 días"
+          }
         ],
-        notes: 'Enfermedad de declaración obligatoria inmediata a salud pública. Aislamiento de gotas hasta descartar forma neumónica o completar 48h de tratamiento eficaz.',
-        source: 'CDC Plague Guidelines'
+        notes: "Inicia tratamiento ante sospecha clínica y avisa de inmediato a salud pública. Valora forma neumónica o septicémica, que cambia el manejo.",
+        source: "CDC · Clinical Care of Plague, recomendaciones 2021"
       }
     },
     {
-      id: 'peste-neumonica',
-      name: 'Neumónica (aislamiento respiratorio estricto)',
-      context: 'Forma primaria (inhalación) o secundaria (diseminación hematógena) con neumonía rápidamente progresiva — mortalidad cercana al 100% sin tratamiento en las primeras 24h.',
+      id: "peste-neumonica",
+      name: "Neumónica (aislamiento respiratorio estricto)",
+      context: "Forma primaria (inhalación) o secundaria (diseminación hematógena) con neumonía rápidamente progresiva — mortalidad cercana al 100% sin tratamiento en las primeras 24h.",
       treatment: {
         firstLine: [
-          { drug: 'Estreptomicina o Gentamicina IV', dose: '1 g IM c/12h o 5 mg/kg/día IV', route: 'IM/IV', duration: '10-14 días', note: 'Iniciar de inmediato ante sospecha clínica, sin esperar confirmación microbiológica' }
+          {
+            drug: "Ciprofloxacino",
+            dose: "400 mg cada 8 h",
+            route: "IV",
+            duration: "10–14 días",
+            note: "Referencia CDC en adultos. En enfermedad grave, valoración especializada para elegir monoterapia o combinación."
+          },
+          {
+            drug: "Gentamicina",
+            dose: "5 mg/kg cada 24 h",
+            route: "IV/IM",
+            duration: "10–14 días",
+            note: "Alternativa o componente de combinación según gravedad. Monitorizar niveles y función renal."
+          }
         ],
-        secondLine: [
-          { drug: 'Doxiciclina o Ciprofloxacino IV', dose: '100 mg c/12h o 400 mg c/12h', route: 'IV', duration: '10-14 días' }
-        ],
-        notes: 'Aislamiento de gotas estricto (no solo estándar) hasta 48h de antibiótico eficaz. Profilaxis postexposición a contactos cercanos con Doxiciclina o Ciprofloxacino durante 7 días. Notificación obligatoria e inmediata — considerar origen bioterrorista si presentación atípica o en área no endémica.',
-        source: 'CDC Plague Guidelines · WHO'
+        secondLine: [],
+        notes: "Usa precauciones estándar y de gotas hasta al menos 48 horas de tratamiento eficaz y mejoría clínica. Avisa a salud pública y coordina evaluación de contactos.",
+        source: "CDC · Clinical Care of Plague, recomendaciones 2021",
+        allergyAlternatives: []
       }
     }
   ]
