@@ -17,10 +17,37 @@ const IV_DOSE_UNITS = {
     'UI/hr': { factor: 1 / 60, base: 'UI' }
 };
 
+// Conservar lo que se teclea o pega. Los controles number pueden descartar
+// una coma antes del evento input, incluso en una página en español.
+function parseIVDecimal(text) {
+    if (typeof text !== 'string' || !/^(?:0|[1-9][0-9]*)(?:[.,][0-9]+)?$/.test(text)) return NaN;
+    const value = Number(text.replace(',', '.'));
+    // No aceptar cifras que se pierdan al pasar al formato numérico de JS.
+    const digits = text.replace(/[.,]/, '');
+    return digits.length <= 15 && value > 0 && Number.isFinite(value) ? value : NaN;
+}
+
+// Un input de una sola línea puede concatenar filas pegadas ("1\n2" → "12").
+function handleIVPaste(event) {
+    if (!event.target.matches('input')) return;
+    const text = event.clipboardData?.getData('text/plain');
+    if (text && !/[\r\n]/.test(text)) return;
+    event.preventDefault();
+    event.target.value = '';
+    updateIVCalc();
+    const error = document.createElement('p');
+    error.setAttribute('role', 'alert');
+    error.textContent = 'Pega una sola cifra, sin saltos de línea.';
+    document.getElementById('ivResult').prepend(error);
+}
+
 function calculateIVInfusion({ drug, indication, amount, amountUnit, volume, dose, doseUnit, weight, weightUnit }) {
     const positive = value => Number.isFinite(value) && value > 0;
     const unit = Object.hasOwn(IV_DOSE_UNITS, doseUnit) ? IV_DOSE_UNITS[doseUnit] : null;
-    const reference = indication && IV_DOSE_UNITS[indication.doseUnit];
+    if (!drug?.indications?.includes(indication)) {
+        return { error: 'Selecciona una indicación del fármaco.' };
+    }
+    const reference = IV_DOSE_UNITS[indication.doseUnit];
     if (!unit || !reference || !drug.amountUnits.includes(amountUnit) || !drug.doseUnits.includes(doseUnit)) {
         return { error: 'Revisa las unidades del fármaco, la preparación y la orden.' };
     }
@@ -28,13 +55,13 @@ function calculateIVInfusion({ drug, indication, amount, amountUnit, volume, dos
     if (base !== unit.base || base !== reference.base) {
         return { error: 'Las unidades de la preparación y la orden son incompatibles.' };
     }
-    if (![amount, volume, dose].every(positive) || volume > 2000) {
-        return { error: 'Introduce valores positivos y verifica el volumen final de la preparación (hasta 2000 mL).' };
+    if (![amount, volume, dose].every(positive) || volume < 1 || volume > 2000) {
+        return { error: 'Introduce valores positivos y verifica el volumen final de la preparación (1–2000 mL).' };
     }
 
-    const weightKg = weightUnit === 'lb' ? weight / 2.20462 : weight;
-    if ((unit.perKg || reference.perKg) && (!['kg', 'lb'].includes(weightUnit) || !positive(weightKg))) {
-        return { error: 'Introduce el peso y confirma si está en kg o lb.' };
+    const weightKg = weightUnit === 'lb' ? weight * 0.45359237 : weight;
+    if ((unit.perKg || reference.perKg) && (!['kg', 'lb'].includes(weightUnit) || !positive(weight) || weightKg < 1 || weightKg > 300)) {
+        return { error: 'Comprueba el peso y su unidad. El formulario admite de 1 a 300 kg o su equivalente en lb.' };
     }
 
     const concentration = (amountUnit === 'µg' ? amount / 1000 : amount) / volume;
@@ -45,40 +72,124 @@ function calculateIVInfusion({ drug, indication, amount, amountUnit, volume, dos
     }
 
     const equivalent = dosePerMin / (reference.factor * (reference.perKg ? weightKg : 1));
+    if (!positive(equivalent)) return { error: 'Revisa la dosis y el peso.' };
     const tolerance = Math.abs(equivalent) * Number.EPSILON * 8;
     const outsideRange = equivalent < indication.doseMin - tolerance || equivalent > indication.doseMax + tolerance;
-    return { rate, concentration, concentrationUnit: base + '/mL', equivalent, outsideRange };
+    // La conversión aritmética se conserva para comprobarla en pruebas.
+    // La vista no debe ofrecer una tasa cuando se rebasa un límite de la ficha citada.
+    let stopReason = null;
+    if (drug.id === 'fenilefrina' && (equivalent > indication.doseMax + tolerance || dosePerMin > 0.2 + Number.EPSILON)) {
+        stopReason = 'Dosis fuera de los límites perioperatorios de referencia. La ficha de 80 µg/mL también limita el total a 200 µg/min. Verifica la presentación y la orden.';
+    } else if (drug.id === 'levosimendan' && concentration > 0.05 + Number.EPSILON) {
+        stopReason = 'Concentración fuera del límite de Simdax (0,05 mg/mL). Riesgo de precipitación. Verifica la dilución.';
+    } else if (drug.id === 'nitroprusiato' && equivalent > 10 + tolerance) {
+        stopReason = 'Dosis fuera del máximo de 10 µg/kg/min del concentrado citado. Verifica la orden.';
+    }
+    return { rate, concentration, concentrationUnit: base + '/mL', equivalent, outsideRange, stopReason };
 }
 
-function updateIVCalc() {
+const ivNumber = new Intl.NumberFormat('es', { maximumSignificantDigits: 6, useGrouping: false });
+const ivFormat = value => ivNumber.format(value);
+const ivInputFormat = new Intl.NumberFormat('es', { maximumSignificantDigits: 15, useGrouping: false });
+
+// La concentración se transcribe de forma independiente. Comparamos con
+// seis cifras significativas, sin redondear los valores usados en la tasa.
+function matchesIVConcentration(result, label, labelUnit) {
+    if (!Number.isFinite(label) || label <= 0) return false;
+    const micrograms = result.concentrationUnit === 'mg/mL' && labelUnit === 'µg/mL';
+    if (!micrograms && labelUnit !== result.concentrationUnit) return false;
+    const expected = result.concentration * (micrograms ? 1000 : 1);
+    return expected.toPrecision(6) === label.toPrecision(6);
+}
+
+function updateIVCalc(confirmed = false) {
     const out = document.getElementById('ivResult');
-    if (!out || !_ivSelectedDrug) return;
-
     const drug = _ivSelectedDrug;
+    if (!out || !drug) return;
+    // Invalidar inmediatamente el resultado anterior ante cualquier edición.
+    out.replaceChildren();
     const indication = drug.indications[_ivSelectedIndicationIdx];
+    if (!indication) return;
     const read = id => document.getElementById(id).value;
-    const result = calculateIVInfusion({
+    const number = id => parseIVDecimal(read(id));
+    const order = {
         drug, indication,
-        amount: Number(read('ivAmount')), amountUnit: read('ivAmountUnit'),
-        volume: Number(read('ivVolume')), dose: Number(read('ivDose')),
-        doseUnit: read('ivDoseUnit'), weight: Number(read('ivWeight')), weightUnit: read('ivWeightUnit')
-    });
+        amount: number('ivAmount'), amountUnit: read('ivAmountUnit'),
+        volume: number('ivVolume'), dose: number('ivDose'), doseUnit: read('ivDoseUnit'),
+        weight: number('ivWeight'), weightUnit: read('ivWeightUnit')
+    };
+    const needsWeight = IV_DOSE_UNITS[order.doseUnit]?.perKg || IV_DOSE_UNITS[indication.doseUnit].perKg;
+    document.getElementById('ivWeightRow').style.display = needsWeight ? 'flex' : 'none';
+    if (!needsWeight) document.getElementById('ivWeight').value = '';
+    const result = calculateIVInfusion(order);
+    const label = number('ivLabel');
+    const labelUnit = read('ivLabelUnit');
+    const append = (message, role) => {
+        const p = document.createElement('p');
+        p.style.margin = '8px 0';
+        if (role) p.setAttribute('role', role);
+        if (role === 'alert') p.style.cssText += 'color:var(--danger);font-weight:700;';
+        p.textContent = message;
+        out.appendChild(p);
+    };
+    for (const warning of [drug.warning, indication.alert]) {
+        if (warning) append(warning, 'note');
+    }
+    if (indication.pearl) append(indication.pearl);
+    if (result.error) {
+        const fields = ['ivAmount', 'ivVolume', 'ivDose'];
+        if (needsWeight) fields.push('ivWeight');
+        const invalid = fields.find(id => read(id) && !Number.isFinite(number(id)));
+        if (invalid) {
+            const name = document.querySelector(`label[for="${invalid}"]`).textContent;
+            append(`${name}: usa una cifra positiva con un solo separador decimal, sin espacios ni separadores de miles.`, 'alert');
+            return;
+        }
+        append(result.error, 'status');
+        return;
+    }
+    if (result.stopReason) {
+        append(result.stopReason, 'alert');
+        return;
+    }
+    if (result.outsideRange) {
+        // Los umbrales antiguos sin respaldo específico solo se conservan como aviso adicional.
+        append(indication.rangeDocumented
+            ? 'Dosis fuera de la referencia citada. Verifica la indicación, la orden y el protocolo.'
+            : 'Dosis fuera de los umbrales internos previos, sin intervalo clínico verificado. Revisa la orden y las unidades con el protocolo local.', 'alert');
+    }
+    if (!matchesIVConcentration(result, label, labelUnit)) {
+        if (!read('ivLabel')) {
+            append('Introduce la concentración final de la etiqueta o de la biblioteca de la bomba.', 'status');
+        } else {
+            append('La concentración no coincide o el formato es incorrecto. Revisa mg frente a µg, cantidad total, volumen final y etiqueta.', 'alert');
+        }
+        return;
+    }
 
-    const format = value => new Intl.NumberFormat('es', { maximumSignificantDigits: 4 }).format(value);
-    const comparison = 'Referencia de la ficha: ' + indication.doseMin + '–' + indication.doseMax + ' ' + indication.doseUnit;
-    document.getElementById('ivDoseRange').textContent = comparison;
-    const outcome = result.error
-        ? '<p role="status">' + result.error + '</p>'
-        : '<div class="result-card" style="background:var(--bg-secondary);padding:16px;border-radius:12px;">' +
-            '<strong style="font-size:26px;">' + format(result.rate) + ' mL/h</strong>' +
-            '<p>Concentración final: ' + format(result.concentration) + ' ' + result.concentrationUnit + '</p>' +
-            '<p>Dosis equivalente: ' + format(result.equivalent) + ' ' + indication.doseUnit + '</p></div>';
-    const warning = result.outsideRange
-        ? '<p role="alert" style="color:var(--danger);font-weight:700;margin:8px 0;">Dosis fuera de la referencia de la ficha. Verifica la orden y el protocolo antes de usar la tasa.</p>'
-        : '';
-    out.innerHTML = outcome + warning +
-        '<p style="margin-top:10px;">' + indication.pearl + '</p>' +
-        (indication.alert ? '<p style="margin-top:6px;color:var(--danger);">' + indication.alert + '</p>' : '');
+    const { amount, amountUnit, volume, dose, doseUnit, weight, weightUnit } = order;
+    const weightText = needsWeight ? ` · ${ivInputFormat.format(weight)} ${weightUnit}` : '';
+    append(`${drug.name} · ${indication.name}`);
+    append(`${ivInputFormat.format(amount)} ${amountUnit} en ${ivInputFormat.format(volume)} mL finales · ${ivInputFormat.format(label)} ${labelUnit}`);
+    append(`Orden: ${ivInputFormat.format(dose)} ${doseUnit}${weightText}`);
+    append(`Dosis equivalente: ${ivFormat(result.equivalent)} ${indication.doseUnit}`);
+    if (confirmed !== true) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'ivConfirm';
+        button.className = 'btn btn-primary';
+        button.textContent = 'He cotejado la orden y la preparación. Mostrar tasa';
+        button.onclick = () => updateIVCalc(true);
+        out.appendChild(button);
+        return;
+    }
+    const card = document.createElement('strong');
+    card.className = 'result-card';
+    card.setAttribute('role', 'status');
+    card.style.cssText = 'display:block;font-size:24px;overflow-wrap:anywhere;';
+    card.textContent = ivFormat(result.rate) + ' mL/h';
+    out.appendChild(card);
+    append('Conversión matemática. Verifica los límites y la precisión de la bomba con el protocolo local.');
 }
 
 // === SELECTOR DE FÁRMACO ===
@@ -150,12 +261,18 @@ function selectIVDrug(drugId) {
             <span style="font-size:11px;color:var(--text-tertiary);">· ${drug.category} · toca para cambiar</span>`;
     }
 
-    // Populate default concentration fields
+    document.getElementById('ivFields').hidden = false;
+    // Cada cambio de fármaco requiere transcribir de nuevo la preparación.
     const amountEl = document.getElementById('ivAmount');
     const volEl    = document.getElementById('ivVolume');
     const unitEl   = document.getElementById('ivAmountUnit');
     const doseUnitEl = document.getElementById('ivDoseUnit');
-    const weightRow  = document.getElementById('ivWeightRow');
+    const labelUnit = document.getElementById('ivLabelUnit');
+    labelUnit.replaceChildren();
+    const units = drug.defaultAmountUnit === 'UI' ? ['UI/mL'] : ['µg/mL', 'mg/mL'];
+    for (const unit of units) labelUnit.add(new Option(unit, unit));
+    document.getElementById('ivLabel').value = '';
+    document.getElementById('ivWeightUnit').value = 'kg';
 
     if (amountEl)   amountEl.value = '';
     if (volEl)      volEl.value    = '';
@@ -173,9 +290,6 @@ function selectIVDrug(drugId) {
         ).join('');
     }
 
-    // Show/hide weight
-    if (weightRow) weightRow.style.display = drug.weightBased ? 'flex' : 'none';
-
     // Build indication select
     const indicSelect = document.getElementById('ivIndication');
     if (indicSelect) {
@@ -191,9 +305,12 @@ function selectIVDrug(drugId) {
 
 function selectIVIndication(idx) {
     if (!_ivSelectedDrug) return;
-    _ivSelectedIndicationIdx = parseInt(idx);
+    _ivSelectedIndicationIdx = Number(idx);
     const indic = _ivSelectedDrug.indications[_ivSelectedIndicationIdx];
-    if (!indic) return;
+    if (!indic) {
+        document.getElementById('ivResult').replaceChildren();
+        return;
+    }
 
     const doseEl     = document.getElementById('ivDose');
     const doseUnitEl = document.getElementById('ivDoseUnit');
@@ -201,15 +318,28 @@ function selectIVIndication(idx) {
 
     if (doseEl)     doseEl.value = '';
     if (doseUnitEl) {
-        // Set correct unit for this indication
-        Array.from(doseUnitEl.options).forEach(opt => {
-            opt.selected = opt.value === indic.doseUnit;
-        });
+        doseUnitEl.value = indic.doseUnit;
     }
     if (rangeEl) {
-        rangeEl.textContent = `Referencia de la ficha: ${indic.doseMin}–${indic.doseMax} ${indic.doseUnit}`;
+        rangeEl.textContent = indic.rangeDocumented
+            ? `Referencia para adultos: ${ivFormat(indic.doseMin)}–${ivFormat(indic.doseMax)} ${indic.doseUnit} · ${IV_SOURCES[indic.sources[0]].title}. Verifica el protocolo local.`
+            : 'Sin intervalo verificado para esta indicación. La conversión no valida la dosis. Coteja la orden con el protocolo local.';
     }
 
+    const list = document.getElementById('ivSources');
+    list.replaceChildren();
+    for (const key of [...indic.sources, 'ashp']) {
+        const source = IV_SOURCES[key];
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = source.title;
+        item.appendChild(link);
+        list.appendChild(item);
+    }
+    document.getElementById('ivSourceDetails').hidden = false;
     updateIVCalc();
 }
 
@@ -222,7 +352,7 @@ function createIVCalculatorForm() {
     <div style="background:#f59e0b11;border-left:4px solid #f59e0b;padding:14px 16px;
                 border-radius:8px;margin-bottom:16px;">
         <p style="font-size:12px;color:var(--text-secondary);margin:0;line-height:1.6;">
-            <strong>Infusión IV continua en adultos.</strong> Introduce la dosis prescrita, la cantidad total de fármaco y el volumen final de la etiqueta. Comprueba la concentración y las unidades con el protocolo local y la biblioteca de la bomba de infusión.
+            <strong>Infusión IV continua en adultos.</strong> Introduce la dosis prescrita, la cantidad total de fármaco y el volumen final de la etiqueta. Comprueba la concentración y las unidades con el protocolo local y la biblioteca de la bomba de infusión. <strong>Validación clínica pendiente.</strong> Escribe los decimales con coma o punto y un cero inicial si son menores que uno. No agrupes los miles.
         </p>
     </div>
 
@@ -237,102 +367,50 @@ function createIVCalculatorForm() {
         <span style="font-size:11px;color:var(--text-tertiary);">12 fármacos disponibles</span>
     </button>
 
-    <!-- INDICACIÓN -->
-    <div id="ivIndicationRow" style="display:none;flex-direction:column;gap:4px;margin-bottom:14px;">
-        <label style="font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;
-                      letter-spacing:0.05em;">Indicación / Contexto clínico</label>
-        <select id="ivIndication" class="form-input"
-                onchange="selectIVIndication(this.value)" style="display:none;"></select>
-    </div>
-
-    <!-- PESO -->
-    <div id="ivWeightRow" style="display:none;align-items:center;gap:10px;margin-bottom:14px;">
-        <div style="flex:1;">
-            <label style="display:block;font-size:12px;font-weight:600;color:var(--text-secondary);
-                          text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Peso corporal</label>
-            <input type="number" id="ivWeight" class="form-input" min="1" max="300"
-                   placeholder="ej. 70" oninput="updateIVCalc()" style="margin-bottom:0;">
+    <div id="ivFields" hidden onpaste="handleIVPaste(event)">
+        <!-- INDICACIÓN -->
+        <div id="ivIndicationRow" style="display:none;flex-direction:column;gap:4px;margin-bottom:14px;">
+            <label for="ivIndication" style="font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;
+                          letter-spacing:0.05em;">Indicación / Contexto clínico</label>
+            <select id="ivIndication" class="form-input"
+                    onchange="selectIVIndication(this.value)" style="display:none;"></select>
         </div>
-        <div style="padding-top:22px;">
-            <select id="ivWeightUnit" class="form-input" onchange="document.getElementById('ivWeight').value=''; updateIVCalc()" style="flex-shrink:0;width:auto;min-width:72px;">
-                <option value="kg">kg</option>
-                <option value="lb">lb</option>
-            </select>
-        </div>
-    </div>
 
-    <!-- PREPARACIÓN (cantidad + volumen) -->
-    <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:10px;
-                text-transform:uppercase;letter-spacing:0.05em;">Preparación de la solución</div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
-        <div>
-            <label style="display:block;font-size:12px;color:var(--text-tertiary);margin-bottom:4px;">
-                Cantidad total de fármaco</label>
-            <div style="display:flex;gap:6px;">
-                <input type="number" id="ivAmount" class="form-input" min="0" step="any"
-                       placeholder="ej. 4" oninput="updateIVCalc()" style="margin-bottom:0;flex:1;min-width:0;">
-                <select id="ivAmountUnit" class="form-input" onchange="document.getElementById('ivAmount').value=''; updateIVCalc()" style="flex-shrink:0;width:auto;min-width:72px;">
-                    <option value="mg">mg</option>
+        <div id="ivWeightRow" style="display:none;flex-direction:column;">
+            <label for="ivWeight">Peso corporal</label>
+            <div class="iv-pair">
+                <input type="text" inputmode="decimal" autocomplete="off" id="ivWeight" class="form-input" oninput="updateIVCalc()">
+                <select id="ivWeightUnit" class="form-input" aria-label="Unidad de peso" onchange="document.getElementById('ivWeight').value=''; updateIVCalc()">
+                    <option value="kg">kg</option>
+                    <option value="lb">lb</option>
                 </select>
             </div>
         </div>
-        <div>
-            <label style="display:block;font-size:12px;color:var(--text-tertiary);margin-bottom:4px;">
-                Volumen final</label>
-            <div style="display:flex;align-items:center;gap:6px;">
-                <input type="number" id="ivVolume" class="form-input" min="1" max="2000"
-                       placeholder="ej. 250" oninput="updateIVCalc()" style="margin-bottom:0;flex:1;min-width:0;">
-                <span style="font-size:13px;color:var(--text-secondary);white-space:nowrap;">ml</span>
-            </div>
+        <label for="ivAmount">Cantidad total de fármaco</label>
+        <div class="iv-pair">
+            <input type="text" inputmode="decimal" autocomplete="off" id="ivAmount" class="form-input" oninput="updateIVCalc()">
+            <select id="ivAmountUnit" class="form-input" aria-label="Unidad de cantidad" onchange="document.getElementById('ivAmount').value=''; updateIVCalc()"></select>
         </div>
+        <label for="ivVolume">Volumen final (mL)</label>
+        <input type="text" inputmode="decimal" autocomplete="off" id="ivVolume" class="form-input" oninput="updateIVCalc()" style="margin:5px 0 14px;">
+        <label for="ivLabel">Concentración final según etiqueta o bomba</label>
+        <div class="iv-pair">
+            <input type="text" inputmode="decimal" autocomplete="off" id="ivLabel" class="form-input" oninput="updateIVCalc()">
+            <select id="ivLabelUnit" class="form-input" aria-label="Unidad de concentración" onchange="document.getElementById('ivLabel').value=''; updateIVCalc()"></select>
+        </div>
+        <label for="ivDose">Dosis prescrita</label>
+        <div class="iv-pair">
+            <input type="text" inputmode="decimal" autocomplete="off" id="ivDose" class="form-input" oninput="updateIVCalc()">
+            <select id="ivDoseUnit" class="form-input" aria-label="Unidad de dosis" onchange="document.getElementById('ivDose').value=''; updateIVCalc()"></select>
+        </div>
+        <p id="ivDoseRange" style="font-size:13px;margin:8px 0;"></p>
     </div>
-
-    <!-- DOSIS -->
-    <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:10px;
-                text-transform:uppercase;letter-spacing:0.05em;">Dosis prescrita</div>
-
-    <div style="display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px;margin-bottom:4px;">
-        <div>
-            <input type="number" id="ivDose" class="form-input" min="0" step="any"
-                   placeholder="0" oninput="updateIVCalc()" style="margin-bottom:0;font-size:22px;
-                   font-weight:700;text-align:center;padding:14px;">
-        </div>
-        <div>
-            <select id="ivDoseUnit" class="form-input" onchange="document.getElementById('ivDose').value=''; updateIVCalc()" style="height:54px;">
-                <option value="µg/kg/min">µg/kg/min</option>
-                <option value="µg/kg/hr">µg/kg/hr</option>
-                <option value="µg/min">µg/min</option>
-                <option value="µg/hr">µg/hr</option>
-                <option value="mg/kg/hr">mg/kg/hr</option>
-                <option value="mg/kg/min">mg/kg/min</option>
-                <option value="mg/hr">mg/hr</option>
-                <option value="mg/min">mg/min</option>
-                <option value="g/hr">g/hr</option>
-                <option value="UI/hr">UI/hr</option>
-                <option value="UI/min">UI/min</option>
-                <option value="mEq/hr">mEq/hr</option>
-            </select>
-        </div>
+    <div id="ivResult" style="overflow-wrap:anywhere;">
+        Selecciona un fármaco e introduce los parámetros para calcular.
     </div>
-    <div id="ivDoseRange" style="font-size:11px;color:var(--text-tertiary);margin-bottom:16px;
-                                  min-height:16px;"></div>
-
-    <!-- RESULTADO (live) -->
-    <div id="ivResult">
-        <div style="text-align:center;padding:30px;color:var(--text-tertiary);font-size:13px;">
-            Selecciona un fármaco e introduce los parámetros para calcular
-        </div>
-    </div>
-    <details style="margin-top: 16px;">
-        <summary style="cursor:pointer;font-weight:600;">Fuentes de la revisión</summary>
-        <ul style="padding-left:22px;margin-top:8px;">
-            <li><a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026" target="_blank" rel="noopener">SSC 2026 · Sepsis y shock séptico</a></li>
-            <li><a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/algorithms/" target="_blank" rel="noopener">AHA 2025 · Bradicardia con pulso</a></li>
-            <li><a href="https://www.ashp.org/pharmacy-practice/standardize-4-safety-initiative" target="_blank" rel="noopener">ASHP · Concentraciones estandarizadas</a></li>
-            <li><a href="https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=0fdaee3c-2144-4ca7-9868-54d251f468c0&type=display" target="_blank" rel="noopener">Ficha de milrinona · Ajuste renal</a></li>
-            <li><a href="https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2122b9c1-0af4-493b-82cc-63eee02f987f" target="_blank" rel="noopener">Ficha de nitroprusiato concentrado · Límites de infusión</a></li>
-        </ul>
+    <details hidden id="ivSourceDetails" style="margin-top: 16px;">
+        <summary style="cursor:pointer;font-weight:600;">Fuentes de la indicación y preparación</summary>
+        <ul id="ivSources" style="padding-left:22px;margin-top:8px;"></ul>
     </details>
 </div>`;
 }

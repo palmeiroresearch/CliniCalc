@@ -194,3 +194,25 @@ input[type="radio"] {
 .d-block { display: block !important; }
 .d-flex { display: flex !important; }
 .d-grid { display: grid !important; }
+
+/* Vasoactivos IV: conservar el espacio para la cifra y la unidad en móvil. */
+.iv-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin: 5px 0 14px;
+}
+.iv-pair .form-input {
+    min-width: 0;
+    font-size: 16px;
+}
+#ivConfirm {
+    white-space: normal;
+    width: 100%;
+}
+#ivResult [role="note"] {
+    padding: 10px;
+    border-left: 4px solid var(--danger);
+    background: #f59e0b11;
+    font-weight: 600;
+}

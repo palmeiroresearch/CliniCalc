@@ -3,7 +3,7 @@
 // Funcionalidad Offline Completa
 // ============================================
 
-const CACHE_NAME = 'clinicalc-v2.0.3';
+const CACHE_NAME = 'clinicalc-v2.0.4';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',

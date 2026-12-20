@@ -4,6 +4,12 @@ Todos los cambios notables del proyecto están documentados aquí.
 
 ---
 
+## [2.0.4] - 2026-12-20
+
+- Vasoactivos IV conserva la coma y el punto decimales, rechaza entradas ambiguas y comprueba el peso en kg o lb.
+- La tasa se muestra tras cotejar la concentración final con la etiqueta o la bomba y confirmar los datos. Cualquier edición invalida el resultado.
+- Se incorporan fuentes por indicación y avisos específicos de las presentaciones consultadas. La validación clínica independiente y el cotejo con los protocolos y las bombas locales siguen pendientes.
+
 ## [2.0.3] - 2026-12-10
 
 - Inicio permite añadir o quitar una calculadora desde su ficha.
