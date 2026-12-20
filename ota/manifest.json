@@ -1,7 +1,7 @@
-﻿{
-    "version":  "2.0.1",
-    "url":  "https://clinicalc.palmeiromed.com/ota/bundles/2.0.1.zip",
-    "sha256":  "3b62db2198e42932e60eb60d0a62e904239de39864283820adebd6cf1039b36c",
-    "sizeBytes":  575321,
-    "publishedAt":  "2026-10-08T22:04:46Z"
+{
+  "version": "2.0.4",
+  "url": "https://clinicalc.palmeiromed.com/ota/bundles/2.0.4.zip",
+  "sha256": "cf0bcbbaa57a554dcff186a929f1c205497c1dece7cd82c52f7a94ce44d62d8c",
+  "sizeBytes": 582701,
+  "publishedAt": "2026-12-20T17:43:02Z"
 }

@@ -59,10 +59,11 @@
         }
 
         const activeVersion = (typeof APP_VERSION !== 'undefined') ? APP_VERSION : null;
+        let runningVersion = activeVersion;
 
         try {
             const current = await CapacitorUpdater.current();
-            const runningVersion = (current && current.bundle && current.bundle.id !== 'builtin')
+            runningVersion = (current && current.bundle && current.bundle.id !== 'builtin' && current.bundle.version)
                 ? current.bundle.version
                 : activeVersion;
 
